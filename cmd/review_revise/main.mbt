@@ -7,12 +7,12 @@ async fn run() -> Unit {
       )
     ["draft", previous_path, previous_source_path] =>
       println(
-        @review.prepare_review_revision(
-          @fs.read_file(previous_path).text(),
-          @fs.read_file(previous_source_path).binary(),
-        )
-        .to_json()
-        .stringify(indent=2),
+        Json(
+          @review.prepare_review_revision(
+            @fs.read_file(previous_path).text(),
+            @fs.read_file(previous_source_path).binary(),
+          ),
+        ).stringify(indent=2),
       )
     [
       mode,

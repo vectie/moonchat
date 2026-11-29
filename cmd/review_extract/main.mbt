@@ -24,7 +24,7 @@ async fn run() -> Unit {
       )
       println(
         if mode == "agenda" {
-          imported.to_json().stringify(indent=2)
+          Json(imported).stringify(indent=2)
         } else {
           @review.export_review_markdown(
             @review.compile_review_agenda(imported, source),

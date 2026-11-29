@@ -74,7 +74,7 @@ async test "execute and reconcile reuse one append-only review projection" {
     recorded_at: "2026-07-31T02:00:00Z",
   }
   let bundle_ref = "inputs/review-bundle.json"
-  write_fixture(root, bundle_ref, bundle.to_json().stringify(indent=2) + "\n")
+  write_fixture(root, bundle_ref, Json(bundle).stringify(indent=2) + "\n")
   let input_artifacts = [bundle_ref, source_ref]
   let input_digest = declared_input_digest(root, input_artifacts)
   let request : Json = {

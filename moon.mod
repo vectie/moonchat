@@ -6,7 +6,7 @@
 //
 // Or manually declare it in `import`, for example:
 // import {
-//   "moonbitlang/x@0.4.6",
+//   "moonbitlang/x@0.5.9",
 // }
 
 name = "vectie/moonchat"
@@ -24,7 +24,7 @@ keywords = [ ]
 description = ""
 
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbitlang/x@0.4.50",
-  "vectie/moonlib@0.1.19",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/x@0.5.9",
+  "vectie/moonlib@0.1.24",
 }

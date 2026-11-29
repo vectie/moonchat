@@ -7,7 +7,7 @@ async fn run() -> Unit {
     return
   }
   guard args.length() >= 2 else { fail(usage) }
-  let options : Map[String, String] = {}
+  let options : Map[String, String] = Map([])
   for i = 2; i < args.length(); i = i + 2 {
     guard i + 1 < args.length() else { fail("missing filter value; " + usage) }
     let key = args[i]

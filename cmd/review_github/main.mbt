@@ -41,7 +41,7 @@ async fn run() -> Unit {
         source,
       )
       let output = if mode == "refresh-report" {
-        result.to_json().stringify(indent=2)
+        Json(result).stringify(indent=2)
       } else {
         let agenda = match result.merged_agenda {
           Some(value) => value
@@ -51,7 +51,7 @@ async fn run() -> Unit {
             )
         }
         if mode == "refresh-agenda" {
-          agenda.to_json().stringify(indent=2)
+          Json(agenda).stringify(indent=2)
         } else {
           let bundle = @review.compile_review_agenda(agenda, source)
           if mode == "refresh-preview" {
@@ -75,7 +75,7 @@ async fn run() -> Unit {
         source,
       )
       let output = if mode == "agenda" {
-        imported.to_json().stringify(indent=2)
+        Json(imported).stringify(indent=2)
       } else {
         let bundle = @review.compile_review_agenda(imported, source)
         if mode == "preview" {

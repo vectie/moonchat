@@ -20,11 +20,11 @@ async fn run() -> Unit {
       )
       println(
         if mode == "agenda" {
-          agenda.to_json().stringify(indent=2)
+          Json(agenda).stringify(indent=2)
         } else {
           let bundle = @review.compile_review_agenda(agenda, source)
           if mode == "bundle" {
-            bundle.to_json().stringify(indent=2)
+            Json(bundle).stringify(indent=2)
           } else {
             @review.export_review_markdown(bundle, source)
           }

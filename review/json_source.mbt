@@ -102,7 +102,7 @@ fn ReviewJsonReader::value(self : ReviewJsonReader) -> Json raise {
 
 ///|
 fn review_parse_exact_json(text : String) -> Json raise {
-  ignore(@json.parse(text))
+  ignore(review_parse_bounded_json(text))
   let reader : ReviewJsonReader = { chars: text.iter().collect(), position: 0, }
   reader.value()
 }

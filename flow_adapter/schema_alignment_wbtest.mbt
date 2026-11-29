@@ -50,7 +50,7 @@ async test "published schema agrees with pinned MoonLib base contract without ch
     },
   }
   // Preserve structural legacy decoding; never imply legacy approval validity.
-  assert_eq(@review.decode_review_bundle(legacy.to_json()), legacy)
+  assert_eq(@review.decode_review_bundle(Json(legacy)), legacy)
   assert_true(
     @review.bundle_issues(legacy, legacy.source_digest).contains(
       "conversation binding must consume moonsuite-conversation.v2",

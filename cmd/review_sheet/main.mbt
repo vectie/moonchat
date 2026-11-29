@@ -24,7 +24,7 @@ async fn run() -> Unit {
         source,
       )
       if mode == "merge-report" {
-        println(result.to_json().stringify(indent=2))
+        println(Json(result).stringify(indent=2))
       } else {
         let agenda = match result.merged_agenda {
           Some(value) => value
@@ -35,7 +35,7 @@ async fn run() -> Unit {
         }
         println(
           if mode == "merge" {
-            agenda.to_json().stringify(indent=2)
+            Json(agenda).stringify(indent=2)
           } else {
             @review.export_review_markdown(
               @review.compile_review_agenda(agenda, source),
@@ -57,7 +57,7 @@ async fn run() -> Unit {
       )
       println(
         if mode == "import" {
-          imported.to_json().stringify(indent=2)
+          Json(imported).stringify(indent=2)
         } else {
           @review.export_review_markdown(
             @review.compile_review_agenda(imported, source),

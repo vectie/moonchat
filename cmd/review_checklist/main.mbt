@@ -24,7 +24,7 @@ async fn run() -> Unit {
         bytes,
       )
       let output = if mode == "agenda" {
-        agenda.to_json().stringify(indent=2)
+        Json(agenda).stringify(indent=2)
       } else {
         let bundle = @review.compile_review_agenda(agenda, bytes)
         if mode == "bundle" {

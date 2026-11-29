@@ -141,7 +141,7 @@ async fn execute_or_resume(
     bundle, observed_source_digest, journal,
   )
   let record_ref = review_record_ref(request, bundle.review_id)
-  let record_text = immutable_json_ref(root, record_ref, record.to_json())
+  let record_text = immutable_json_ref(root, record_ref, Json(record))
   let record_digest = sha256_text(record_text)
   let receipt : Json = {
     "contract_id": "moonchat.review-native-receipt.v1",

@@ -9,12 +9,12 @@ async fn run() -> Unit {
       println(@review.catalog_json_review(@fs.read_file(source_path).binary()))
     ["draft", bundle_path, source_path] =>
       println(
-        @review.prepare_review_json_edits(
-          @fs.read_file(bundle_path).text(),
-          @fs.read_file(source_path).binary(),
-        )
-        .to_json()
-        .stringify(indent=2),
+        Json(
+          @review.prepare_review_json_edits(
+            @fs.read_file(bundle_path).text(),
+            @fs.read_file(source_path).binary(),
+          ),
+        ).stringify(indent=2),
       )
     [mode, plan_path, bundle_path, source_path, previous_ref] => {
       if mode != "preview" && mode != "source" && mode != "bundle" {

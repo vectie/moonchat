@@ -167,7 +167,7 @@ fn slack_messages(bytes : Bytes) -> Array[SlackReviewMessage] raise {
     fail("Slack export exceeds 1 MiB")
   }
   let text = @utf8.decode(bytes, ignore_bom=false)
-  guard @json.parse(text) is Array(values) else {
+  guard review_parse_bounded_json(text) is Array(values) else {
     fail(
       "expected one local Slack daily JSON array, not ZIP, TXT or API envelope",
     )

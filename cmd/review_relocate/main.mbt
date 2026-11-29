@@ -37,8 +37,8 @@ async fn run() -> Unit {
       let output = match mode {
         "preview" => result.to_markdown()
         "locations" =>
-          result.suggested_locations.to_json().stringify(indent=2) + "\n"
-        _ => result.to_json().stringify(indent=2) + "\n"
+          Json(result.suggested_locations).stringify(indent=2) + "\n"
+        _ => Json(result).stringify(indent=2) + "\n"
       }
       @stdio.stdout.write(output)
     }

@@ -7,13 +7,13 @@ async fn run() -> Unit {
       )
     ["prepare", bundle_path, source_path, reviewer] =>
       println(
-        @review.prepare_review_decisions(
-          @fs.read_file(bundle_path).text(),
-          @fs.read_file(source_path).binary(),
-          reviewer,
-        )
-        .to_json()
-        .stringify(indent=2),
+        Json(
+          @review.prepare_review_decisions(
+            @fs.read_file(bundle_path).text(),
+            @fs.read_file(source_path).binary(),
+            reviewer,
+          ),
+        ).stringify(indent=2),
       )
     ["preview", form_path, bundle_path, source_path] =>
       println(
