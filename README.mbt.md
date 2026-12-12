@@ -1,5 +1,7 @@
 # MoonChat
 
+[中文文档](README_CN.md)
+
 > **Portable review-contract pack · not a chat application or agent runtime.**
 > Read the [product contract](docs/PRODUCT_CONTRACT.md) for the authority and
 > ownership boundary.
