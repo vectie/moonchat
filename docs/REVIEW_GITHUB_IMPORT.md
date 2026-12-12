@@ -44,7 +44,7 @@ agenda using the composer's existing predecessor arguments.
    exported. A missing parent, duplicate ID or reply cycle is an error.
 3. Copy `import-plan.json`. Set `export_ref` to the workspace-relative location
    where the exact export is retained and `export_digest` to the catalog digest.
-   The file path passed to the CLI is the file read now; it does not rewrite the
+   The file path passed to the CLI is the file read now. It does not rewrite the
    portable reference. Reformatting the JSON changes the digest.
 4. Map each selected comment's exact `user.login` to an existing MoonChat
    `participant_id` in `authors`. This includes every reply's author. Mappings
@@ -54,25 +54,25 @@ agenda using the composer's existing predecessor arguments.
    items appended. Give each a unique stable `key`, a `kind` of `question`,
    `objection` or `proposal`, an operator `note`, and explicit `decisions`.
    Every objection needs a named human decision request. Questions and proposals
-   can use `[]`; the complete agenda still needs a decision overall.
+   can use `[]`. The complete agenda still needs a decision overall.
 6. Preview, then export an editable agenda or portable bundle. Keep the original
    GitHub export and reviewed source alongside it.
 
 The root comment's mapped participant becomes the agenda item author. Each
 comment retains its own mapped attribution inside the thread body. The root is
-first; replies follow by `created_at`, with exact numeric ID order breaking
+first. Replies follow by `created_at`, with exact numeric ID order breaking
 same-timestamp ties. Input array order does not affect reply order. Nested parent
-references resolve to their root; this ordering is chronological rather than a
+references resolve to their root. This ordering is chronological, not a
 nested tree display. Every comment in a selected thread is imported, including
 outdated or disagreeing comments. This export does not declare resolution state.
 
 A thread body includes the operator note, snapshot reference/digest, root ID,
-per-comment metadata and original comment text. Metadata is JSON-escaped;
-comment bodies retain exact decoded Unicode, whitespace and line endings.
+per-comment metadata and original comment text. Metadata is JSON-escaped.
+Comment bodies retain exact decoded Unicode, whitespace and line endings.
 Generated MoonChat entry/turn identities use the chosen stable item key. GitHub
 IDs are retained as external provenance, not substituted for MoonLib identities.
 Repeat an import against the original agenda to regenerate it. Importing into
-an already-imported agenda fails on key collisions; this is not a synchronizer
+an already-imported agenda fails on key collisions. This is not a synchronizer
 or an automatic merge of edited GitHub comments. For subsequent local snapshots,
 use the explicit [refresh workflow](REVIEW_GITHUB_REFRESH.md) to preserve
 independent agenda edits and inspect conflicting changes.
@@ -83,9 +83,9 @@ independent agenda edits and inspect conflicting changes.
   `pull_request_url`. All comments are parsed, including unselected threads.
   Export completeness is unknown: a snapshot can omit a root and all its replies
   without a detectable dangling reference.
-- Required: numeric positive integral `id`; `user.login`; nonempty `body`,
+- Required: numeric positive integral `id`, `user.login`, nonempty `body`,
   `path`, `commit_id`, `original_commit_id`, `html_url`, `pull_request_url`,
-  `created_at`, `updated_at`; and string `diff_hunk`, which may be empty for a
+  `created_at`, `updated_at`, and string `diff_hunk`, which may be empty for a
   file comment. Times use `YYYY-MM-DDTHH:MM:SSZ` with decimal digits. This is
   format checking, not independent validation of the timestamp's truth.
 - Optional/null `in_reply_to_id` supplies the parent. Optional/null `line`,
@@ -103,10 +103,10 @@ independent agenda edits and inspect conflicting changes.
 - Plans select 1–100 unique exported roots. Missing mappings, duplicate mappings,
   missing parents, cycles, changed export digests, invalid agenda keys/types or
   decision requests produce no partial import. The result has detached mutable
-  arrays; inputs are not modified. Inputs and outputs are held in memory.
+  arrays. Inputs are not modified. Inputs and outputs are held in memory.
 
 The artifact under review is the separately supplied source file. Its actual
-bytes determine the existing bundle digest; GitHub commit identifiers and line
+bytes determine the existing bundle digest. GitHub commit identifiers and line
 locations are provenance text, not proof that this local source is that commit.
 The import uses the existing agenda composer and v1 bundle contract. It creates
 no decisions or receipts, sends nothing to GitHub, and does not qualify a hosted

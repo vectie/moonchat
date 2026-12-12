@@ -27,9 +27,9 @@ review_compose preview /tmp/test-agenda.json examples/review-junit/source.md
 review_compose bundle /tmp/test-agenda.json examples/review-junit/source.md > /tmp/review-bundle.json
 ```
 
-Those final commands require your separately installed trusted native composer;
-they were not run or qualified for this change. Native validation may still
-refuse a draft. Redirect to a fresh path; shell redirection can truncate inputs.
+Those final commands require your separately installed trusted native composer.
+They were not run or qualified for this change. Native validation may still
+refuse a draft. Redirect to a fresh path. Shell redirection can truncate inputs.
 The Python tool never invokes the composer or writes a bundle itself.
 
 1. Retain exact report and reviewed artifact bytes. Catalog the report. Its
@@ -54,27 +54,27 @@ The Python tool never invokes the composer or writes a bundle itself.
 
 Failure, error and skipped signals remain distinct, with all messages/types/text
 retained in source order. If multiple signal kinds coexist, the summary order is
-error, failure, skipped; every original signal stays present. An unmarked case is
+error, failure, skipped. Every original signal stays present. An unmarked case is
 called `no-failure-reported`, never a proven pass. The tool does not trust suite
 aggregate counts, measure durations or infer coverage. The original time/file/line
 attributes and per-case stdout/stderr are retained as unverified text. Nested
 suite paths preserve empty names and repeated case names. Suite-level logs,
-properties and other extensions are not imported; retain original XML for them.
+properties and other extensions are not imported. Retain original XML for them.
 No matching of case file attributes to the reviewed source is inferred.
 
 Supported input is UTF-8 unnamespaced JUnit-style testsuite/testsuites XML,
-up to 2 MiB, 5,000 cases and nesting depth 32. DTD/entity declarations are refused;
-predefined XML escapes are decoded normally. Namespaced and vendor-specific
+up to 2 MiB, 5,000 cases and nesting depth 32. DTD/entity declarations are refused.
+Predefined XML escapes are decoded normally. Namespaced and vendor-specific
 schemas are unsupported. Source bytes are bounded to 8 MiB, agenda/plan to 2 MiB,
 and generated draft to 8 MiB. File references are not opened. Evidence markup,
 logs and apparent instructions remain plain agenda strings, not commands.
 
 Changed source or report bytes require a fresh explicit selection digest. Digests
 bind bytes, not signer identity or test execution. This tool checks the existing
-planning shape, known participants and decision requests; it does not duplicate
+planning shape, known participants and decision requests. It does not duplicate
 native agenda/bundle validation. It can prepare requestless question-only drafts
 that native composition may reject. No approval or accepted-knowledge claim is
-made. Sharing the output would expose selected logs and source metadata; the
+made. Sharing the output would expose selected logs and source metadata. The
 CLI does not share anything. An interrupted write may leave a partial output.
 
 ## Focused verification

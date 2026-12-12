@@ -10,7 +10,7 @@ python3 -B scripts/review_mbox_workbench.py agenda.json snapshot.mbox \
 ```
 
 Open the printed `http://127.0.0.1:PORT/SESSION/` URL in your local browser.
-The server binds only IPv4 loopback; optional `--port` chooses a port instead
+The server binds only IPv4 loopback. Optional `--port` chooses a port instead
 of the default ephemeral port. Keep the session URL private. Stop with Ctrl-C.
 There are no dependencies beyond Python's standard library and the existing
 native composer (plus POSIX `fcntl` for shared locking). No live account,
@@ -28,10 +28,10 @@ provider, credential, remote write or HTML mail interpretation is involved.
 3. Enter a unique item key, review kind, existing curator author and explicit
    curator note. Add decision requests, choosing a named existing human and
    writing the pending decision prompt. Remove any unwanted request or item.
-   Up/Down changes the selected items' export order; original agenda items
+   Up/Down changes the selected items' export order. Original agenda items
    remain first and unchanged.
 4. Click **Preview pending review**. Existing mailbox import validation builds
-   the candidate; the native composer validates and produces both the readable
+   the candidate. The native composer validates and produces both the readable
    preview and the pending bundle under the shared native lock.
 5. Download the exact successful native bundle using the displayed link.
    Errors hide the link and revoke the prior server-side result. Editing an
@@ -43,8 +43,8 @@ provider, credential, remote write or HTML mail interpretation is involved.
 Click **Save unfinished draft**, then **Download unfinished draft file**.
 The second click is what saves the file through your browser. No automatic
 disk storage or autosave is performed. You can save empty selections and
-incomplete keys, curator names, notes, reviewer choices and pending prompts;
-draft saving does not run the native composer or turn incomplete work into a
+incomplete keys, curator names, notes, reviewer choices and pending prompts.
+Draft saving does not run the native composer or turn incomplete work into a
 valid review. Item order, questions/objections/proposals and named requests are
 preserved exactly, including whitespace and Unicode. Keep the downloaded JSON
 private: it contains your curator edits and participant identifiers.
@@ -53,10 +53,10 @@ Restart the workbench with the same agenda and mailbox snapshots. Choose the
 file under **Saved draft file**, then click **Open saved draft**. Its cards
 replace the current selected cards only after the entire draft validates.
 Existing agenda items and participants remain untouched. Failed imports keep
-your current edits and show the error; you can choose a compatible file and
+your current edits and show the error. You can choose a compatible file and
 retry. Editing while an open request is in flight keeps those newer edits.
 Opening or preparing a draft revokes the prior server-side preview/bundle and
-draft download; the browser clears its old links even on a failed reopen.
+draft download. The browser clears its old links even on a failed reopen.
 Changes made to cards also hide their prior download links until preparation
 or preview succeeds again. A late response cannot restore an obsolete link.
 
@@ -67,7 +67,7 @@ It contains no decoded mailbox evidence, preview links, server tokens, or
 attachment-inspection consent. In a fresh session, saved attachment cards
 remain editable but their text stays opaque until you explicitly click
 **Inspect supported text/plain attachments** again. Preview refuses those
-attachment selections until inspection succeeds; it still requires complete
+attachment selections until inspection succeeds. It still requires complete
 valid review fields and produces pending decisions without receipts.
 
 The mailbox digest binds its exact bytes. The agenda digest binds every field
@@ -78,26 +78,26 @@ a saved draft. Both digests must match before any cards are replaced. Unsupporte
 versions, extra fields, duplicate JSON keys, unknown participants, non-human
 reviewers, invalid MIME locators and embedded decision/approval fields are
 refused. Empty names are retained as unfinished choices. These digests bind
-snapshots; they do not authenticate the curator or make a draft trusted.
+snapshots. They do not authenticate the curator or make a draft trusted.
 
 All mail and preview content is displayed as text, including HTML-looking
 strings. Supplied sender names and quoted approval words never identify a
 reviewer or record approval. Exported decisions remain pending with no decision
 receipts. A receiving product must independently decide what to import and
-accept; this workbench does not implement or qualify that receiving integration.
+accept. This workbench does not implement or qualify that receiving integration.
 
 ## Snapshot and compatibility boundaries
 
 The agenda and MBOX bytes are read once at launch, copied into session memory,
 and never overwritten. Later changes to the files do not change this session:
 restart to review new snapshots. Selection requests carry the launch mailbox
-digest; any differing digest is refused. Existing source digest constraints
+digest. Any differing digest is refused. Existing source digest constraints
 remain enforced by import and native composition. Downloaded drafts can be
-reopened between launches; the original agenda/participants are never edited.
+reopened between launches. The original agenda/participants are never edited.
 
 The implementation reuses `review_mbox.parse_mailbox`, `import_messages` and
-`compile_candidate`. Body items use explicit plain-text v2 selections;
-attachment items use explicit v4 selections, combined in curator order. An
+`compile_candidate`. Body items use explicit plain-text v2 selections.
+Attachment items use explicit v4 selections, combined in curator order. An
 exact message/part cannot be selected twice. Multiple distinct MIME bodies or
 attachments can be separate items, each with its own key, meaning and requests.
 
@@ -107,7 +107,7 @@ to 1 MiB, total candidate JSON to 8 MiB, and selections to 1–100. Invalid,
 unsupported, oversized or native-rejected candidates yield no downloadable
 result. Draft requests and serialized draft downloads are bounded to 1 MiB,
 0–100 selected items and at most 100 pending requests per item. Size-boundary
-tests use memory, not large persisted fixtures. The native executable is trusted code supplied by the operator; the
+tests use memory, not large persisted fixtures. The native executable is trusted code supplied by the operator. The
 workbench does not install, build or authenticate arbitrary executables.
 
 ## Validation

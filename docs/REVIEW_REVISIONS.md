@@ -4,7 +4,7 @@ Use `review_revise` when you have a portable MoonChat bundle and its exact sourc
 but do not have the original agenda or host editor. It creates an editable JSON
 draft, then compiles your changes into a new pending bundle linked to the
 retained original. Existing MoonLib conversation, entry, turn and decision IDs
-are copied rather than regenerated as agenda IDs.
+are copied instead of regenerated as agenda IDs.
 
 This works for valid v1 reviews from any producer, including reviews with more
 than one decision request for the same reviewer on an entry. The original
@@ -32,7 +32,7 @@ review_revise bundle examples/review-revision/edited-draft.json examples/review-
 The final argument is the portable workspace-relative reference where you retain
 the original bundle. The earlier arguments are paths to actual local files.
 Keep both versions' bundles and source files. Commands read inputs and write
-stdout only; redirect to a new path, never an input, because shell redirection
+stdout only. Redirect to a new path, never an input, because shell redirection
 truncates its destination before the command reads files. An error exits 1 with
 stderr diagnostics and no result on stdout.
 
@@ -41,7 +41,7 @@ stderr diagnostics and no result on stdout.
 - Keep `format`, `base_bundle_digest`, `review_id` and the complete `conversation`
   unchanged. They identify the supported preparation format and exact old scope.
   The base digest includes JSON whitespace. Reformatting the retained original
-  requires preparing a new draft; silently applying an old draft to a different
+  requires preparing a new draft. Silently applying an old draft to a different
   original is rejected.
 - Edit `entries` to change wording, type or evidence references, reorder points,
   remove points, or add new ones. Keep existing entry and turn IDs for the same
@@ -49,7 +49,7 @@ stderr diagnostics and no result on stdout.
   genuinely new points. Entry kinds remain question, objection or proposal.
 - Edit `participants` and `required_decisions` to add people, reassign a decision,
   change a prompt or remove an obsolete request. Keep a request's `decision_id`
-  when editing it. Each author and reviewer must exist; every objection still
+  when editing it. Each author and reviewer must exist. Every objection still
   needs a decision request, and the bundle needs at least one named human
   decision overall. Removing an entry requires removing its requests too.
 - Update `source_artifact_ref`, `source_revision_id` and `recorded_at` for the
@@ -63,7 +63,7 @@ prior decisions remain in the retained predecessor, not in the new current
 projection. The existing review comparison command can inspect changes when
 the portable source artifact reference is unchanged. If you retain a new source
 under a different reference, as in this example, export the two bundles as
-separate full views instead; the comparison command intentionally requires the
+separate full views instead. The comparison command intentionally requires the
 same source artifact reference. Export the old bundle for its full dissent and
 receipt history.
 
@@ -81,7 +81,7 @@ previous_bundle_text~, previous_source_bytes~, previous_bundle_ref~)`.
 Outputs are deterministic and detached from mutable editor arrays. The full
 old and new bundles are validated, including receipts in the old bundle.
 
-Files are loaded into memory; this is not a streaming editor. Evidence references
+Files are loaded into memory. This is not a streaming editor. Evidence references
 are preserved but not fetched. Storage, verification that retained files remain
 available, human authentication, new decision capture, delivery to a live host
 and downstream acceptance remain consumer responsibilities. These synthetic

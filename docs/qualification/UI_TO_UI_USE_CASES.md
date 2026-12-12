@@ -40,7 +40,7 @@ Operator-visible sequence:
 4. Reload MoonFind.
 5. Confirm the durable state is `ready-for-bookkeeper`, with an exact review
    record and MoonBook submission reference.
-6. Open MoonBook's existing Rabbita console; do not look for a MoonChat app.
+6. Open MoonBook's existing Rabbita console. Do not look for a MoonChat app.
 
 Expected evidence:
 
@@ -52,8 +52,8 @@ Expected evidence:
 
 Expected status:
 
-- `accepted` only if every required decision has a valid named-human approval;
-- claim class `accepted-knowledge` only for that complete accepted record;
+- `accepted` only if every required decision has a valid named-human approval.
+- claim class `accepted-knowledge` only for that complete accepted record.
 - no MoonBook authority, capability activation, or publication receipt.
 
 ## MC-N1 — missing or deferred decision
@@ -63,12 +63,12 @@ chose `defer`.
 
 Expected result:
 
-- the append-only record is projected and retained;
-- review status is `pending_review`;
-- claim class remains `research-evidence`;
+- the append-only record is projected and retained.
+- review status is `pending_review`.
+- claim class remains `research-evidence`.
 - a work item requiring only `research-evidence` succeeds, while a work item
   requiring `accepted-knowledge` fails with
-  `named-human-decisions-incomplete`;
+  `named-human-decisions-incomplete`.
 - MoonFind cannot prepare the MoonBook outcome submission.
 
 The retained record is a governed result. Failure against an
@@ -81,9 +81,9 @@ Use a valid named-human `reject` receipt.
 
 Expected result:
 
-- review status is `rejected`;
-- the rejected decision id is preserved;
-- no accepted-knowledge claim is emitted;
+- review status is `rejected`.
+- the rejected decision id is preserved.
+- no accepted-knowledge claim is emitted.
 - MoonFind does not promote the synthesis to MoonBook.
 
 ## MC-N3 — malicious or mismatched evidence
@@ -93,8 +93,8 @@ another run, or let an agent participant sign a human-owned decision.
 
 Expected result:
 
-- MoonChat fails closed before producing a valid record;
-- no previous append-only event is overwritten;
+- MoonChat fails closed before producing a valid record.
+- no previous append-only event is overwritten.
 - reconciliation cannot turn mismatched evidence into success.
 
 Recovery is to restore the exact bound artifact or create a new versioned
@@ -106,16 +106,16 @@ The `humanoid-cross-paper-demo` qualification used a synthetic operator
 identity to choose **Request changes** in MoonFind. MoonChat retained the
 append-only conversation record with:
 
-- review status `pending_review`;
-- claim class `research-evidence`;
-- decision `defer`;
-- all three exact rejected idea ids and the Three-Gap rationale;
+- review status `pending_review`.
+- claim class `research-evidence`.
+- decision `defer`.
+- all three exact rejected idea ids and the Three-Gap rationale.
 - an immutable native receipt and event journal.
 
 The MoonFlow-equivalent request required `accepted-knowledge`, so the adapter
 correctly returned `named-human-decisions-incomplete`. MoonFind rejected that
 failed result and did not create a MoonBook outcome submission. This qualifies
-MC-N1 and the claim ceiling; it does not qualify MC-01 or MoonBook acceptance.
+MC-N1 and the claim ceiling. It does not qualify MC-01 or MoonBook acceptance.
 No human approval or Bookkeeper authority was invented for the test.
 
 Retained evidence:

@@ -7,8 +7,8 @@ The tool retains the selected text, its source SHA-256 and line range, so you do
 not need to copy quotes or reconstruct citations by hand.
 
 This is a local, read-only authoring workflow. You choose the item kind, curator,
-note and decision requests. A speaker saying “approved” remains quoted evidence;
-it does not supply a participant identity or a human decision receipt.
+note and decision requests. A speaker saying “approved” remains quoted evidence.
+It does not supply a participant identity or a human decision receipt.
 
 ## Try the synthetic example
 
@@ -43,7 +43,7 @@ imported agenda, bundle and preview are actual outputs from these commands.
    curator of the agenda item. It is not an inferred transcript speaker.
 4. Set `decisions` explicitly, using existing human participant IDs and prompts.
    Every objection needs at least one decision request. Questions and proposals
-   may use `[]`; the complete agenda still needs a decision overall.
+   may use `[]`. The complete agenda still needs a decision overall.
 5. Preview and export. Edit the resulting agenda with the normal
    [agenda workflow](REVIEW_AGENDA.md), then compile it. Retain the transcript,
    selection plan, artifact source and outputs together.
@@ -58,26 +58,26 @@ therefore reports a duplicate key instead of silently duplicating its items.
 
 To revise the selected ranges, edit the plan and rerun it against the original
 agenda. To revise wording, edit the imported agenda. Keep prior agendas/bundles
-if you need history; use the composer's predecessor arguments for linked review
+if you need history. Use the composer's predecessor arguments for linked review
 revisions. The importer neither changes earlier files nor carries over receipts.
 
 ## Exactness and limits
 
-- UTF-8 transcript input is limited to 1 MiB and 10,000 physical lines; a plan
+- UTF-8 transcript input is limited to 1 MiB and 10,000 physical lines. A plan
   contains 1–100 excerpts. Malformed UTF-8 and empty input are rejected.
 - LF separates lines. CRLF is retained exactly within imported bodies. A final
-  LF terminates the last physical line rather than creating an extra selectable
+  LF terminates the last physical line instead of creating an extra selectable
   empty line. Blank lines count, and a last line without LF is selectable.
 - Whole-file SHA-256 must match before any range is imported. A changed line
   ending or unselected line also requires a new catalog digest.
 - The selected text is copied verbatim after a labeled operator note and source
   citation. JSON string escaping is serialization, not a text rewrite. The
-  existing Markdown exporter normalizes line endings for readable display;
-  retain the agenda JSON and original transcript for exact text.
+  existing Markdown exporter normalizes line endings for readable display.
+  Retain the agenda JSON and original transcript for exact text.
 - Import validates the complete agenda against the separately supplied artifact
   source. A failure produces no agenda on stdout. Input files and in-memory
-  arrays are left untouched. CLI files are read into memory before validation;
-  this is not a streaming importer.
+  arrays are left untouched. CLI files are read into memory before validation.
+  This is not a streaming importer.
 
 The artifact under review and the transcript may be different files. The v1
 bundle still binds the reviewed artifact's bytes. The transcript digest/range

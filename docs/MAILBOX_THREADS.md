@@ -8,8 +8,8 @@ python3 -B scripts/review_mbox.py thread thread.mbox --message-id '<reply@exampl
 python3 -B scripts/review_mbox.py thread thread.mbox --ordinal 2 --mailbox-digest sha256:YOUR_SNAPSHOT_DIGEST
 ```
 
-Supply exactly one selector. A Message-ID must identify one usable message;
-duplicate, missing or unsupported identities require explicit ordinal selection.
+Supply exactly one selector. A Message-ID must identify one usable message.
+Duplicate, missing or unsupported identities require explicit ordinal selection.
 The digest is optional for first discovery and recommended when returning to a
 saved snapshot. Changed bytes reject the supplied digest before any output.
 
@@ -26,8 +26,8 @@ Parent rules are deliberately conservative:
 - One `In-Reply-To` header containing one literal ID takes precedence.
 - Only when `In-Reply-To` is absent, the last ID in one `References` header is
   used, explicitly labeled `References-last`.
-- Supported IDs are ASCII `<local@domain>` tokens separated by whitespace;
-  comments, quoted forms, domain literals and other syntax are retained but not
+- Supported IDs are ASCII `<local@domain>` tokens separated by whitespace.
+  Comments, quoted forms, domain literals and other syntax are retained but not
   interpreted. IDs are case-sensitive. No subject or date grouping occurs.
 - Multiple/repeated reply headers, duplicate Message-ID candidates, and
   unusable parent identities are reported as ambiguous. Such links do not merge
@@ -38,7 +38,7 @@ Parent rules are deliberately conservative:
   `reference_links` exposes every supported reference independently, including
   missing or ambiguous older references. Contradictory references do not
   override an explicit `In-Reply-To`.
-- Cycles and self-links appear in `cycles`; traversal terminates without
+- Cycles and self-links appear in `cycles`. Traversal terminates without
   inventing a root. Each cycle lists the parent-following ordinal order once.
 
 This is supplied-header context, not verified correspondence or authorship.
@@ -67,6 +67,6 @@ authenticated decisions, delivery and full-release gates remain unqualified.
 
 Tests: `python3 -B -m unittest discover -s scripts -p 'test_review_mbox_thread.py' -v`.
 Set `MOONCHAT_REVIEW_COMPOSER` to a verified unchanged native executable to
-include the actual composer consumer test; otherwise that test is explicitly
+include the actual composer consumer test. Otherwise that test is explicitly
 skipped. Set `MOONCHAT_THREAD_EVIDENCE` to a fresh directory to retain fixtures
 and outputs. The native test uses no composer mock.

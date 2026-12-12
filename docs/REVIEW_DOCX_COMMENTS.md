@@ -4,7 +4,7 @@ A document reviewer often leaves the useful objections inside a `.docx`, attache
 to specific passages. `tools/review_docx/review_docx.py` catalogs those classic
 Word comments, joins each to its main-document range, and imports selected points
 into the existing editable MoonChat agenda. The resulting review binds the exact
-original DOCX archive, including its comments, rather than a lossy text export.
+original DOCX archive, including its comments, instead of a lossy text export.
 
 The adapter uses Python 3.10+ standard-library ZIP/XML support and the existing
 native `cmd/review_compose` executable. It does not require Word, LibreOffice,
@@ -19,7 +19,7 @@ review screen.
 First build the native `cmd/review_compose` package using your deployment's pinned
 MoonBit environment. This delivery's `BUILD.md` gives the exact, locked commands
 and retained executable path. In the examples below, `COMPOSER` must be an
-absolute path to that trusted executable; the adapter never searches PATH or
+absolute path to that trusted executable. The adapter never searches PATH or
 builds software implicitly.
 
 ```sh
@@ -32,7 +32,7 @@ python tools/review_docx/review_docx.py bundle examples/review-docx/agenda.json 
 Redirect only to new paths, never to an input. The shell truncates the destination
 before this program starts. The commands read their explicit inputs, write stdout
 only after successful validation, and return exit 1 with stderr on a failure.
-`agenda`, `preview` and `bundle` all run the real composer; even an agenda export
+`agenda`, `preview` and `bundle` all run the real composer. Even an agenda export
 is checked against the complete review contract. The adapter snapshots the DOCX
 and candidate agenda into a private temporary directory for that invocation,
 then removes those transient files. It does not modify the original DOCX, agenda
@@ -62,14 +62,14 @@ digest visible. Continue with the catalog and explicit selection plan below.
 After preparing a selection plan, use the [DOCX planning packet](REVIEW_DOCX_PLANNING.md)
 to read curator notes and proposed named-human decision requests beside the exact
 Word passages. All original comments remain visible, including unselected dissent.
-This draft-only view needs no composer; final import still requires native validation.
+This draft-only view needs no composer. Final import still requires native validation.
 
 ## Reuse a curated plan when Word changes
 
 The [explicit re-planning workflow](REVIEW_DOCX_REPLANNING.md) carries your stable
 keys, notes and proposed requests onto later DOCX bytes after you choose keep,
 remap or drop for every old selection. New source evidence is read from the later
-document; no approval or receipt carries forward.
+document. No approval or receipt carries forward.
 
 ## Choose comments, then edit normally
 
@@ -90,14 +90,14 @@ document; no approval or receipt carries forward.
 5. Preview, export and edit the imported agenda. Use the normal
    [agenda composer](REVIEW_AGENDA.md) against the same DOCX to produce later
    outputs. Keep stable item keys when editing or reordering. To import again,
-   use the original agenda; duplicate keys are errors.
+   use the original agenda. Duplicate keys are errors.
 
 Selection order becomes agenda order. Existing items, participants and decisions
 are copied without mutation. No comment speaker is automatically made an agenda
 participant or decision owner. The curator and named humans come only from your
 plan and agenda. A later Word save, even with unchanged visible wording, changes
 the archive digest and requires a fresh catalog/plan. A changed DOCX is a new
-source revision; use the composer's existing predecessor workflow when revising
+source revision. Use the composer's existing predecessor workflow when revising
 a retained bundle. No receipts are carried forward.
 
 Each imported body contains your note followed by labeled JSON evidence: original
@@ -118,14 +118,14 @@ contract. Retain the original DOCX and plan for later verification.
   or repeated references cause a diagnostic instead of silently disappearing.
 - Paragraphs, table paragraphs, hyperlink display text, ordinary runs, tabs,
   breaks and the standard soft/nonbreaking hyphen text markers. Multiple text
-  runs are concatenated without invented spaces. Paragraph ends contribute LF;
-  comment text drops its single final paragraph LF.
+  runs are concatenated without invented spaces. Paragraph ends contribute LF.
+  Comment text drops its single final paragraph LF.
 - Offsets are zero-based Unicode code points in that logical text, with an
   exclusive end. They are not UTF-16 offsets, page/line numbers or byte offsets.
   A point comment has an empty quote, not an invented neighboring selection.
 - XML-normalized character data is retained, not raw XML syntax or rendered
   Word layout. Formatting, list numbering and hidden-text visibility are not
-  rendered; literal `w:t` text is included even if styling would hide it.
+  rendered. Literal `w:t` text is included even if styling would hide it.
 
 Explicitly unsupported: strict OOXML, tracked insertions/deletions/moves,
 threaded/extended/resolved-comment metadata, fields, equations, text boxes,
@@ -139,7 +139,7 @@ copy. The adapter does not rewrite a document to make it pass.
 Limits: 16 MiB compressed archive, 2,048 ZIP members, 32 MiB declared expanded
 members, 4 MiB per parsed XML part, 1,048,576 logical document characters, 1–1,000
 comments, 1–100 selected comments, 4 MiB each for agenda/plan input, and 16 MiB total
-UTF-8 imported bodies. Processing is in memory. XML is UTF-8 or UTF-16; DTD/entity
+UTF-8 imported bodies. Processing is in memory. XML is UTF-8 or UTF-16. DTD/entity
 declarations are rejected. Only the necessary package parts are read. Files are
 not unpacked, external URLs and hyperlinks are not fetched, macros and embedded
 content are never executed. This is a bounded format reader, not a complete OPC
@@ -158,7 +158,7 @@ Word application rendering, accessibility, modern threaded-comments conversion,
 authentication of displayed authors, live human decisions and receipt delivery
 are not qualified. The existing bundle-level HTML/text-location workflows expect
 UTF-8 source text and are unsuitable for this binary DOCX source. The DOCX reading packet renders
-logical text and original comments only; use the ordinary readable Markdown
+logical text and original comments only. Use the ordinary readable Markdown
 review alongside it and retain the original DOCX. Nothing is sent
 to Word, a reviewer or another product by these commands.
 

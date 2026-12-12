@@ -27,7 +27,7 @@ CLI outputs. Re-export the imported agenda to start another spreadsheet edit.
 Open the CSV through your spreadsheet's text import, select UTF-8 and a comma
 separator, and treat **all seven columns as text**. Edit and save as CSV, then
 preview before compiling. No spreadsheet application or graphical UI is required
-by the CLI; this release tests CSV bytes, not any specific spreadsheet product.
+by the CLI. This release tests CSV bytes, not any specific spreadsheet product.
 
 ## Columns and repeated rows
 
@@ -49,9 +49,9 @@ key,kind,author,body,evidence_ref,reviewer,prompt
 
 Repeat the first four columns **identically** on additional rows to attach more
 references or request more decisions for that item. Each nonempty evidence cell
-adds a reference; duplicates are retained. Each reviewer may occur only once per
+adds a reference. Duplicates are retained. Each reviewer may occur only once per
 item. References and reviewers need not have the same number of rows: leave unused
-cells blank. Repeated rows may be nonadjacent; the first occurrence of each key
+cells blank. Repeated rows may be nonadjacent. The first occurrence of each key
 sets item order, and references/decisions retain their row order. To edit a
 repeated item's body or kind, update every row for that key.
 
@@ -89,8 +89,8 @@ part of the format.
 The library APIs are `export_review_sheet(agenda, source_bytes)` and
 `import_review_sheet(template, csv_bytes, source_bytes)`. Both validate the agenda
 through the existing composer. Import returns fresh arrays, leaves inputs
-untouched and never creates receipts. Source/evidence references are not fetched;
-human authentication and host decisions remain host-owned. To retain earlier
+untouched and never creates receipts. Source/evidence references are not fetched.
+Human authentication and host decisions remain host-owned. To retain earlier
 review history, compile with the [agenda guide's linked revision
 arguments](REVIEW_AGENDA.md#revise-a-retained-review).
 

@@ -37,7 +37,7 @@ visible as original evidence. All names and content are fictional. The retained
    Word text. The original comment card links back to the proposed item.
 4. Edit the input agenda or recipe and regenerate the packet. Item order is the
    same as import: existing agenda items first, selected comments in recipe
-   order. Existing item bodies and references stay intact; no Word anchor is
+   order. Existing item bodies and references stay intact. No Word anchor is
    inferred for them. Selected items show the curator note separately from the
    linked original comment, author metadata and source passage.
 5. When the preparation is ready, pass those **same three files** through the
@@ -50,8 +50,8 @@ python -B tools/review_docx/review_docx.py bundle examples/review-docx-plan/agen
 
 The native composer remains required for both of those outputs. A planning page
 that rendered successfully can still fail native validation. For example, the
-page may display a planner-provided time or a draft with no decision requests;
-it does not establish a valid timestamp, portable reference, review identity or
+page may display a planner-provided time or a draft with no decision requests.
+It does not establish a valid timestamp, portable reference, review identity or
 complete required-decision set. A requestless draft is explicitly described as
 incomplete preparation, never completed review. No native composer was run for
 this delivery's new planning checks.
@@ -62,7 +62,7 @@ The header retains the DOCX archive and parsed-part SHA-256 values. The plan
 section retains the SHA-256 of the exact **input agenda bytes** and **selection
 recipe bytes**, plus their declared review/conversation IDs, source reference,
 revision and time. Reformatting either JSON input changes its displayed digest.
-These hashes identify snapshots; they do not authenticate the planner or people.
+These hashes identify snapshots. They do not authenticate the planner or people.
 
 The mode uses the existing `import_comments` function to construct the same
 candidate as the authoring workflow. It checks the readable agenda shape,
@@ -73,7 +73,7 @@ validator or create a new wire schema. Only the reading projection is new.
 - The participant roster includes human and agent kinds. Reviewer navigation
   groups by participant ID, so equal display names never combine assignments.
 - Every proposed decision on an item is retained. An item without a request
-  remains discussion; it does not imply approval.
+  remains discussion. It does not imply approval.
 - Every original Word comment remains in reference order, including comments
   omitted from the selection plan. Omission is explicitly not resolution.
 - All logical source text is present once in the source panel. Comments link to
@@ -85,13 +85,13 @@ validator or create a new wire schema. Only the reading projection is new.
   The import candidate still receives the full selected passage as evidence.
 - HTML is escaped, script-free and self-contained. Only internal fragment links
   are generated. Evidence references are literal text and never fetched. The
-  existing responsive/print styles apply; browser Find remains available.
+  existing responsive/print styles apply. Browser Find remains available.
 
 Keep the three original inputs with the page. It is a readable planning view,
 not an importable bundle or immutable review evidence. Once an imported agenda
-has been edited, use the existing authoring workflow against the exact DOCX;
-this command takes the **pre-import** agenda and original selection recipe, not
-an already-imported agenda. Duplicate item keys are rejected rather than
+has been edited, use the existing authoring workflow against the exact DOCX.
+This command takes the **pre-import** agenda and original selection recipe, not
+an already-imported agenda. Duplicate item keys are rejected instead of
 creating a second copy or guessing which edited body came from Word. The mode
 does not refresh an imported agenda or transfer earlier decisions across source
 revisions. Use the normal explicit predecessor workflow for retained reviews.
@@ -101,9 +101,9 @@ revisions. Use the normal explicit predecessor workflow for retained reviews.
 The [existing classic-DOCX subset and input limits](REVIEW_DOCX_COMMENTS.md) apply:
 16 MiB archive, 4 MiB per parsed part and each JSON input, 1,048,576 logical source
 characters, 1–1,000 comments, 1–100 selections, and 16 MiB imported evidence.
-Unselected ranges use bounded quote previews; only selected ranges materialize
+Unselected ranges use bounded quote previews. Only selected ranges materialize
 their complete imported evidence. The entire HTML packet is capped at 32 MiB.
-Processing remains local and in memory; no files are extracted or rewritten.
+Processing remains local and in memory. No files are extracted or rewritten.
 
 The command emits stdout only after the full packet has been checked and
 rendered. Invalid input exits 1 with a stderr diagnostic and no partial stdout.
@@ -123,7 +123,7 @@ long passages and the ordinary importer continuation. Existing importer,
 reading-packet and comparison regressions also run. These are Python/HTML-model
 checks. Native MoonBit compilation/execution, real browser and Word rendering,
 accessibility devices, human decisions and receiving-product integration remain
-unqualified. R50 remains last fully verified cumulative; R51–55 remain separate.
+unqualified. R50 remains last fully verified cumulative. R51–55 remain separate.
 
 ## Author selections in the local packet
 
@@ -137,7 +137,7 @@ python -B tools/review_docx/review_docx.py plan-packet examples/review-docx-plan
 
 You can optionally pass an existing `moonchat.docx-review.v1` recipe before
 `--authoring` to resume it. The producer checks it through the same DOCX parser
-and `import_comments` path with full quoted evidence; an invalid or stale seed
+and `import_comments` path with full quoted evidence. An invalid or stale seed
 emits no page. This does not import a review bundle or any human decisions.
 
 1. Open the local HTML and read the exact source identity and original agenda.
@@ -145,27 +145,27 @@ emits no page. This does not import a review bundle or any human decisions.
    remains present. Choose **Select for review** on a comment card. Source and
    original-comment links in the editor use the existing exact anchors.
 2. Supply a unique stable key, question/objection/proposal kind, existing agenda
-   author and curator note. Add or remove decision requests; each request needs
+   author and curator note. Add or remove decision requests. Each request needs
    an existing named human and a complete prompt. Equal display names retain
    distinct participant IDs. An objection requires a request.
 3. **Apply selection** stores the draft item in this page session. **Cancel item
    edit** keeps the previous applied item, or drops an uncommitted new selection.
-   Another selection, reorder, removal or export cannot replace an open edit;
-   apply or cancel it first. Reading source links does not discard the edit.
+   Another selection, reorder, removal or export cannot replace an open edit.
+   Apply or cancel it first. Reading source links does not discard the edit.
 4. Reorder or remove applied selections. Existing agenda items remain first and
-   unchanged. Repeated selection focuses the same editor; repeated Apply cannot
+   unchanged. Repeated selection focuses the same editor. Repeated Apply cannot
    duplicate a comment. Removed comments remain visible as original evidence.
 5. **Preview selection recipe** shows the exact JSON that **Download
    selections.json** requests. Any edit, selection, cancel, removal or reorder
    invalidates that preview. Download failure leaves the draft and preview
-   available; a download request is not confirmation that a file was saved.
+   available. A download request is not confirmation that a file was saved.
 6. Keep the saved recipe, original pre-import agenda and exact DOCX. Pass all
    three through the existing `agenda`, `preview` or `bundle` CLI with a trusted
    absolute native composer path, as above. Reopening a seed preserves its
-   choices; no browser-storage recovery or recipe upload control is provided.
+   choices. No browser-storage recovery or recipe upload control is provided.
 
 Only the unchanged `moonchat.docx-review.v1` selection recipe is downloaded.
-The file binds the original archive SHA-256; it does not add an agenda hash or
+The file binds the original archive SHA-256. It does not add an agenda hash or
 claim that a later on-disk document is unchanged. The page separately displays
 the exact input agenda hash and optional seed hash. The normal importer rejects
 a different DOCX digest. Native validation still owns timestamps, portable
@@ -173,7 +173,7 @@ references, required-decision semantics and pending-bundle production.
 
 Authoring uses one hash-authorized inline script, with `default-src 'none'`,
 no external resources, network requests, storage, authentication or source-file
-writes. Bootstrap JSON escapes HTML script delimiters; authored content is
+writes. Bootstrap JSON escapes HTML script delimiters. Authored content is
 assigned to DOM text/value properties, never interpreted as markup. No reviewer
 is authenticated and no human decision or receipt is collected. All changes
 are local and ephemeral. A best-effort navigation warning is available, but

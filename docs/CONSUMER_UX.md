@@ -11,12 +11,12 @@ remain inspectable under evidence details.
 
 Consumers render the final `review_projected` event as the outcome guidance:
 
-- pending: return to the decision and name what remains incomplete;
-- rejected: create a new source/bundle version; never edit the retained record;
+- pending: return to the decision and name what remains incomplete.
+- rejected: create a new source/bundle version and never edit the retained record.
 - accepted: continue to the next separately governed product handoff.
 
 Every icon-only control needs an accessible name and tooltip. Async outcomes
-use a polite live region; invalid or stale evidence uses an assertive alert and
+use a polite live region. Invalid or stale evidence uses an assertive alert and
 a concrete restore-or-version recovery action. The selected review and entered
 rationale survive an ordinary refresh in the owning application.
 

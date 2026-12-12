@@ -17,8 +17,8 @@ python -B tools/review_docx/review_docx.py packet examples/review-docx/launch.do
 
 Open `launch-comments.html` in a browser on your own machine. It is self-contained:
 no server, JavaScript, fonts, images, network requests or external links are
-required. Browser Find can search document and comment text; ordinary links move
-between source and comments; the print stylesheet lays out source before comments.
+required. Browser Find can search document and comment text. Ordinary links move
+between source and comments. The print stylesheet lays out source before comments.
 The command writes a complete packet to stdout only after parsing and rendering
 succeed. On failure it writes a diagnostic to stderr, exits 1 and emits no packet.
 
@@ -32,8 +32,8 @@ does not overwrite or modify its inputs itself.
   XML parts with SHA-256 values. Keep the DOCX beside the packet. Saving the Word
   document again changes the archive digest and requires regenerating the packet.
 - The complete logical main-document text appears once in the source pane,
-  including text outside comment ranges. Blue numbered links mark comment starts;
-  gold identifies covered text and darker gold shows overlapping ranges.
+  including text outside comment ranges. Blue numbered links mark comment starts.
+  Gold identifies covered text and darker gold shows overlapping ranges.
 - Each comment keeps its original ID, author, initials, date, full comment text,
   anchor type and Unicode-code-point offsets. Navigation and cards follow the
   same main-document comment-reference order as `catalog`, which may differ from
@@ -43,7 +43,7 @@ does not overwrite or modify its inputs itself.
 - Cards repeat the first 2,000 Unicode characters of an anchored passage. Any
   truncation states the exact remaining character count and links to the full
   source range. Full document text and full comment text are never silently
-  truncated. Offsets are zero-based, end-exclusive logical-text offsets; they are
+  truncated. Offsets are zero-based, end-exclusive logical-text offsets. They are
   not Word page coordinates or UTF-16 offsets.
 
 All document/comment text and metadata are HTML-escaped. Untrusted content cannot
@@ -65,7 +65,7 @@ selection plan, map comments to agenda participants and named decision owners,
 and compile using the native composer when that executable is available. The
 packet does not create an agenda, infer reviewers, create receipts, validate a
 bundle or change review status. Displayed author names and dates are unverified
-document metadata; “I approve everything” remains comment text.
+document metadata. “I approve everything” remains comment text.
 
 This packet fills the binary-DOCX source-reading gap in the existing text-only
 [review packet workflow](REVIEW_HTML_PACKETS.md). It is a reading aid for the
@@ -77,15 +77,15 @@ authoritative portable review bundle.
 All [existing DOCX subset restrictions](REVIEW_DOCX_COMMENTS.md#supported-document-and-text-semantics)
 still apply: classic transitional Word comments in the main body, supported plain
 text constructs and complete consistent anchors. Tracked edits, threaded/resolved
-comments and unsupported semantic markup fail rather than disappear. Word layout,
+comments and unsupported semantic markup fail instead of disappearing. Word layout,
 formatting, list numbering and hidden-text visibility are not reproduced. Styled
 hidden text may appear, so inspect the packet before deciding to share it.
 
 Input bounds are unchanged: 16 MiB archive, 2,048 ZIP members, 32 MiB declared
 expanded content, 4 MiB per parsed XML part, 1,048,576 logical document characters
 and at most 1,000 comments. HTML output is limited to 32 MiB, checked while
-building it in memory. Repeated long ranges only allocate bounded card excerpts;
-the full logical source is retained once. A rejected packet has no partial stdout.
+building it in memory. Repeated long ranges only allocate bounded card excerpts.
+The full logical source is retained once. A rejected packet has no partial stdout.
 
 Run the existing importer tests and packet functional/actual-CLI checks together:
 

@@ -76,21 +76,21 @@ Existing output files are refused. Use fresh paths for shell redirection too.
    another partial draft for this reviewer” for the second. The import is
    staged against the exact same blank native form, including the named
    reviewer, source revision/digests, all discussion, prompts and choice order.
-   Disjoint choices are combined; a wholly blank incoming choice never erases
+   Disjoint choices are combined. A wholly blank incoming choice never erases
    current work. Identical choices need no resolution. Every differing pair
    of nonblank choices is a conflict, even if their outcomes agree.
 7. Inspect both **whole choice objects** for each conflict and explicitly keep
    the current or imported choice. Outcome, rationale, proposed receipt ID,
-   timestamp and evidence travel together; fields from different choices are
+   timestamp and evidence travel together. Fields from different choices are
    never spliced. No side is selected by default. Only “Merge resolved draft”
    changes current choices, atomically, after every conflict is resolved. A
    proposed receipt ID repeated across merged choices or historical receipts
-   blocks the merge; choose differently or cancel and edit before retrying.
+   blocks the merge. Choose differently or cancel and edit before retrying.
    Cancel preserves the current work and its preview. Edits, clear-choice,
    replacement/merge selections and cancel invalidate stale reads and staged
    resolutions. Merging clears the previous preview and marks the result
    unsaved. Save the merged draft before closing, then preview and export.
-   Unfinished choice text is preserved as one object and can be saved; it
+   Unfinished choice text is preserved as one object and can be saved. It
    cannot pass preview/export until completed or cleared. This is a two-draft
    merge relative to a blank form, not a deletion or receipt-supersession
    protocol and not a merge across reviewers or review revisions.
@@ -102,18 +102,18 @@ Existing output files are refused. Use fresh paths for shell redirection too.
 ```
 
 Native preview remains the semantic authority and may reject a stale input or
-an unsupported choice. It prints **UNVERIFIED DECISION SUBMISSION — not a review
+an unsupported choice. It prints **UNVERIFIED DECISION SUBMISSION: not a review
 receipt**. The HTML page and exported form cannot authenticate, apply, journal,
 deliver or establish knowledge acceptance. A host must still perform the
 separate authenticated workflow below. Existing receipts are displayed only as
-historical bundle data; their IDs cannot be reused for newly entered choices.
+historical bundle data. Their IDs cannot be reused for newly entered choices.
 
 ### Bounds, safety and recovery
 
 - Each producer input and reopened/merged/saved draft is limited to 2 MiB. The page
   supports up to 200 outstanding choices and 2,000 discussion entries. Source
-  display supports complete UTF-8 text without NUL/other unsupported controls;
-  binary artifact display is refused rather than replaced by a partial view.
+  display supports complete UTF-8 text without NUL/other unsupported controls.
+  Binary artifact display is refused instead of replaced by a partial view.
 - The editor accepts real calendar UTC timestamps in
   `YYYY-MM-DDTHH:mm:ssZ` form, and slash-separated relative evidence paths
   without empty/dot segments, drive/URL colons, backslashes or controls. This
@@ -121,10 +121,10 @@ historical bundle data; their IDs cannot be reused for newly entered choices.
   Evidence references are neither opened nor checked for existence.
 - All imported text is escaped/read-only. The page uses a hash-bound inline
   script/style CSP, no remote resources, no fetch, no local storage and no
-  automatic saving. It contains the complete source and review; keep the HTML
+  automatic saving. It contains the complete source and review. Keep the HTML
   and downloaded drafts private. Do not treat HTML as a security boundary
-  against someone deliberately editing its script or developer-console state;
-  the unchanged native consumer independently validates the form.
+  against someone deliberately editing its script or developer-console state.
+  The unchanged native consumer independently validates the form.
 - Download requests cannot prove a file was saved. Verify it exists and reopen
   it before closing if recovery matters. A best-effort unsaved-change warning
   may be suppressed by the browser. No reload or Back/Forward recovery is
@@ -140,7 +140,7 @@ historical bundle data; their IDs cannot be reused for newly entered choices.
 
 Focused source tests require `MOONCHAT_REVIEW_DECIDER` pointing to a trusted
 native executable and Python 3 plus Node.js. Run the Python test module in
-`tools/review_decisions/`; the emitted-controller test accepts an actual generated
+`tools/review_decisions/`. The emitted-controller test accepts an actual generated
 HTML path, the native executable, bundle path, source path and an existing
 output directory. The bounded batch runner verifies the retained runtime and
 source/dependency closure before and after those tests without rebuilding.
@@ -150,7 +150,7 @@ source/dependency closure before and after those tests without rebuilding.
 1. Use `prepare_review_decisions` with exact retained bundle and source bytes.
 2. Show that source revision and all discussion in the producing host. Obtain
    explicit choices and confirmation from the named human.
-3. Parse a received form with `parse_review_decisions`; optionally call
+3. Parse a received form with `parse_review_decisions`. Optionally call
    `preview_review_decisions` for a non-authoritative confirmation summary.
 4. Authenticate the reviewer in the host. Call
    `apply_verified_review_decisions` with `verified_reviewer_participant_id`
@@ -167,9 +167,9 @@ Do not expose this call directly as an unauthenticated endpoint.
 Exact bundle bytes guard concurrent edits (including reserialization), while
 observed source bytes guard replaced artifacts. Discussion, prompts, decision
 ownership and reviewer names cannot be altered through the form. Application
-validates the whole result atomically; failed input returns no changed bundle.
+validates the whole result atomically. Failed input returns no changed bundle.
 Other reviewers' receipts are preserved. Reapplying against the same input gives
-the same result; applying an old form against an updated bundle fails, requiring
+the same result. Applying an old form against an updated bundle fails, requiring
 reopening. Storage idempotency, journal persistence and delivery retries remain
 host-owned.
 
@@ -184,7 +184,7 @@ Run `scripts/verify-decision-form.sh` from any directory. It uses the pinned
 process environment, frozen local dependencies, external target directory and
 shared native build lock. Set `MOON_ENVIRONMENT`, `WORKER_ROOT`, and
 `DECISION_TARGET_DIR` for another prepared workspace. Exact required dependencies
-are async 0.20.2, x 0.4.50 and moonlib 0.1.19; the script never installs them.
+are async 0.20.2, x 0.4.50 and moonlib 0.1.19. The script never installs them.
 
 Black-box MoonBit tests exercise agenda → form → host application → portable
 readback → existing record/journal projection for all three outcomes, partial

@@ -31,8 +31,8 @@ Every output filename must be a new path, never an input path.
 
 The example catalogs two files and three hunks. It selects the owner assignment
 and new checklist. The monitoring hunk remains unselected. The existing
-deployment-window question is retained. Two named blank choices are created;
-no decision receipt exists. `review_patch bundle` also emits the normal v1
+deployment-window question is retained. Two named blank choices are created.
+No decision receipt exists. `review_patch bundle` also emits the normal v1
 bundle directly when no intermediate agenda editing is needed.
 
 To use your patch, save a complete local UTF-8 unified diff, catalog it, and copy
@@ -41,14 +41,14 @@ source reference and revision. File and hunk numbers are one-based. Each
 selection supplies a stable unique item key, question/objection/proposal kind,
 an existing participant, an operator note, and zero or more named human decision
 requests. Edit agenda text or selection notes before composing. Any byte change
-to the diff requires a fresh catalog and plan digest; do not reuse a review as
+to the diff requires a fresh catalog and plan digest. Do not reuse a review as
 approval of replacement bytes.
 
 ## Supported input
 
 - Ordinary `---` / `+++` unified diffs, optionally preceded by Git `diff --git`
   and index/mode/rename/copy metadata. Such metadata is retained as literal
-  evidence; it does not establish file permissions or rename validity.
+  evidence. It does not establish file permissions or rename validity.
 - Multi-file patches and multiple nonoverlapping ordered hunks per file.
 - Omitted single-line counts, zero-context additions/deletions, `/dev/null`
   file creation/deletion, section headings and exact no-final-newline markers.
@@ -59,7 +59,7 @@ approval of replacement bytes.
 Binary, combined/merge and metadata-only patches, quoted Git paths, mail
 preambles/trailers and arbitrary nonpatch content are rejected. A mixed patch
 containing an unsupported file is rejected in full, even if that file was not
-selected. Obtain a textual supported patch first; nothing is silently omitted.
+selected. Obtain a textual supported patch first. Nothing is silently omitted.
 Hunk counts, ordering and newline-marker placement are checked, but correctness
 against a repository is outside this importer. This is evidence intake, not
 `git apply --check`.
@@ -71,7 +71,7 @@ are at most 1,000,000,000 and each range count at most 10,000. A plan selects
 1–100 distinct hunks, and selected evidence including notes is at most 8 MiB.
 All files and selections are validated before any stdout result. Invalid UTF-8,
 changed digest, missing file/hunk, duplicate selection/key, unknown participant,
-nonhuman reviewer and malformed syntax fail rather than producing a partial
+nonhuman reviewer and malformed syntax fail instead of producing a partial
 agenda. CLI failures have nonzero status and diagnostics on stderr, with empty
 stdout. Inputs are never rewritten. Redirecting stdout is the caller's file
 operation, so always choose new output paths.

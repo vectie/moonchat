@@ -51,23 +51,23 @@ Errors exit 1, explain the problem on stderr, and emit no partial output.
    The author is an existing participant curating the finding, not an inferred
    analyzer identity. Choose the order in which findings will be appended.
 4. Name decision requests explicitly using existing human `reviewer` IDs and
-   `prompt` strings. Every objection needs a decision; questions/proposals may
+   `prompt` strings. Every objection needs a decision. Questions/proposals may
    use an empty decision list. The complete agenda needs at least one decision.
 5. Preview, export, and retain the original report with the source and agenda.
    Imported items can continue through the normal agenda, spreadsheet, revision
    and packet workflows. No new portable bundle contract is introduced.
 
 The plan format is `moonchat.review-sarif.v1`. All plan/selection fields are
-required. One result can be selected only once; separate runs may legitimately
+required. One result can be selected only once. Separate runs may legitimately
 contain different results for the same rule. Stable item keys determine existing
 MoonChat entry/turn IDs. Coordinates are only meaningful in the exact
 SHA-256-bound report. A newer or reformatted report needs a new plan digest and
-explicit selection review; this is not a finding synchronizer or a baseline diff.
+explicit selection review. This is not a finding synchronizer or a baseline diff.
 
 Reimporting into the already imported agenda fails on key collisions. Rerun
 against the original agenda for deterministic regeneration. For previously
-decided reviews, use the existing revision workflow and retain the predecessor;
-this importer does not copy prior receipts or edit their authority.
+decided reviews, use the existing revision workflow and retain the predecessor.
+This importer does not copy prior receipts or edit their authority.
 
 ## What is retained
 
@@ -84,32 +84,32 @@ provenance text: no URI is fetched, normalized into the local workspace, or
 opened. Physical region fields and logical locations are retained as supplied.
 Line/column coordinates are analyzer coordinates, not MoonChat source links.
 
-Driver rules are found by `ruleIndex` or matching `ruleId`; contradictory indexes
+Driver rules are found by `ruleIndex` or matching `ruleId`. Contradictory indexes
 or ambiguous matching IDs fail. The driver descriptor, matched rule, URI bases,
 run automation details, version-control provenance and column-kind context are
-included. An omitted result level is shown as an empty string; the importer does
+included. An omitted result level is shown as an empty string. The importer does
 not infer a level from default configuration. The original rule descriptor is
 available when present. Other run-level data stays in the retained report.
 
 The complete selected result is reserialized JSON, not byte-for-byte original
 JSON formatting. The exact original report digest covers all bytes, including
 unselected results and whitespace. Decoded message text keeps Unicode, CRLF and
-whitespace; Markdown display normalizes line endings as before. Metadata in the
+whitespace. Markdown display normalizes line endings as before. Metadata in the
 catalog is JSON-escaped, and the existing HTML exporter escapes displayed text.
 
 The reviewed artifact is the separately supplied source file. Its actual bytes
 supply the review's source digest. SARIF paths, commit labels and findings do not
 prove that a report analyzed this source. The operator must establish that
 relationship. Imported evidence references are not independently reopened by
-ordinary bundle validation; later agenda edits can change the quoted material.
+ordinary bundle validation. Later agenda edits can change the quoted material.
 
 ## Supported subset and limits
 
-- UTF-8 with an optional BOM, at most 1 MiB; 1–100 runs and up to 1,000 results
+- UTF-8 with an optional BOM, at most 1 MiB, with 1–100 runs and up to 1,000 results
   across all runs. Empty result arrays are catalogable. An import plan selects
   1–100 distinct results. Inputs and outputs are held in memory.
 - Exact `version: "2.1.0"`, a runs array, each run's `tool.driver.name`, and each
-  result's nonempty `message.text`. `results` may be omitted or empty; zero
+  result's nonempty `message.text`. `results` may be omitted or empty. Zero
   cataloged results makes no assertion about scan success or completeness.
 - Driver `ruleId`/`ruleIndex`, optional explicit `level` (`none`, `note`, `warning`,
   `error`), optional primary physical/logical locations, and indexed or inline

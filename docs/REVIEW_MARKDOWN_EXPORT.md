@@ -21,7 +21,7 @@ review_export --help
 ```
 
 Both input paths are explicit local files. Source paths embedded in the bundle
-are displayed, not opened. The command writes only to stdout; shell redirection
+are displayed, not opened. The command writes only to stdout. Shell redirection
 chooses the output file. Keep the destination distinct from both inputs, since
 a shell opens/truncates the redirect destination before the command starts.
 Missing arguments, unreadable files, invalid JSON/bundles, and source mismatches
@@ -31,7 +31,7 @@ exit unsuccessfully without a Markdown report.
 
 `@review.export_review_markdown(bundle, observed_source_bytes)` returns a String
 or raises the existing review validation error. Supply the actual bytes of the
-retained source, just as with `reimport_review_bundle`; no new authority rule or
+retained source, just as with `reimport_review_bundle`. No new authority rule or
 receipt requirement is introduced. The API does not change the bundle or write
 files. Its result is deterministic for the same bundle and source bytes.
 
@@ -46,8 +46,8 @@ files. Its result is deterministic for the same bundle and source bytes.
 - Missing/rejected decision IDs and the existing projected event sequence
 
 Dynamic text is rendered in indented literal blocks. Unicode and multiline text
-remain readable; Markdown-looking entry text, HTML and evidence references are
-displayed literally rather than interpreted as report structure or active links.
+remain readable. Markdown-looking entry text, HTML and evidence references are
+displayed literally instead of interpreted as report structure or active links.
 CRLF and bare CR are normalized to LF for readable output. An empty field is
 shown as `(none)`. These display choices mean Markdown is not a lossless wire
 format: retain the original JSON and source bytes for reimport or exact history.

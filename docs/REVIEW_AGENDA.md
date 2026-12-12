@@ -1,8 +1,8 @@
 # Prepare and edit a review agenda
 
 Use `cmd/review_compose` to turn an editable JSON agenda and a local source file
-into a portable pending review. You write the substance and name the people;
-the composer fills in contract identifiers, source hashes, turn identifiers,
+into a portable pending review. You write the substance and name the people.
+The composer fills in contract identifiers, source hashes, turn identifiers,
 entry identifiers, and required-decision links. No service or model is needed.
 
 Start with `examples/review-agenda/agenda.json` and `source.md`. The people are
@@ -24,30 +24,30 @@ Keep the exact source bytes alongside it. It is still a pending research record.
 
 - `review_id` and `conversation_id`: stable identifiers for this review.
 - `source_artifact_ref`: the workspace-relative location at which the source
-  will be retained. The source-file command argument is the file read now;
-  it does not rewrite this portable reference.
-- `source_revision_id`: your revision label; change it when source bytes change.
+  will be retained. The source-file command argument is the file read now.
+  It does not rewrite this portable reference.
+- `source_revision_id`: your revision label. Change it when source bytes change.
 - `source_digest_constraint`: optional in legacy JSON, empty for unbound
   authoring or an exact lowercase `sha256:` digest. When nonempty, composition
   rejects any other source bytes. Slack import sets this field and ordinary
-  serialization/editing preserves it. Keep it when editing wording; recatalog
+  serialization/editing preserves it. Keep it when editing wording. Recatalog
   and reselect into a fresh preparation scope when the imported source changes.
   Programmatic ReviewAgenda struct literals must explicitly supply the field.
 - `recorded_at`: explicit UTC time, such as `2026-10-08T12:00:00Z`.
 - `participants`: IDs, display names and `human` or `agent` kinds.
 - `items`: ordered discussion points with `key`, `kind`, `author`, `body`,
-  `evidence_refs`, and `decisions`. All fields are required; use empty arrays
+  `evidence_refs`, and `decisions`. All fields are required. Use empty arrays
   for no evidence or no decision requests. `kind` is `question`, `proposal`,
-  or `objection`; `author` refers to a participant ID.
+  or `objection`. `author` refers to a participant ID.
 - Each decision request contains a `reviewer` participant ID and a `prompt`.
   Several humans may decide on the same item. Every objection needs a decision,
   and the existing bundle contract requires at least one decision overall.
 
 Item keys must be unique safe identifiers (letters, digits, `-`, `_`, `.`).
-Keep a key when editing or moving an item so its generated identity is stable;
-use a new key for a new point. The compiler preserves item and decision order.
+Keep a key when editing or moving an item so its generated identity is stable.
+Use a new key for a new point. The compiler preserves item and decision order.
 It copies authoring values, does not mutate the agenda, and produces identical
-output for identical input. Decision owners must be named humans; an agenda
+output for identical input. Decision owners must be named humans. An agenda
 never contains or creates a human approval receipt.
 
 ## Revise a retained review
@@ -63,16 +63,16 @@ moon run cmd/review_compose --target native -- preview edited-agenda.json new-so
 ```
 
 Review and conversation IDs must stay unchanged. Changed source bytes require
-a new source revision label. The prior bundle and its source remain untouched;
-agendas with a nonempty source digest constraint also require a fresh explicit
-import/preparation scope rather than silently retaining evidence from old bytes.
+a new source revision label. The prior bundle and its source remain untouched.
+Agendas with a nonempty source digest constraint also require a fresh explicit
+import/preparation scope instead of silently retaining evidence from old bytes.
 retain them at their recorded references. The new version has no receipts,
 including when the prior version already had decisions. This is the existing
 supersession API exposed for local editing, not a receipt editor or journal.
 
 The library entry points are `parse_review_agenda(text)` and
-`compile_review_agenda(agenda, source_bytes)`. The agenda is a preparation format;
-the exported bundle continues using the existing v1 contract. Referenced evidence
+`compile_review_agenda(agenda, source_bytes)`. The agenda is a preparation format.
+The exported bundle continues using the existing v1 contract. Referenced evidence
 files are not fetched or verified by the composer. Human identity verification,
 real decision capture, storage, and downstream acceptance remain host-owned.
 
