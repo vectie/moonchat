@@ -43,7 +43,7 @@ The included real outputs show one mapped range and two unresolved ranges:
 
 `partial-review.html` keeps the full question, objection and proposal visible.
 The unlocated entries explicitly say no source location was supplied. The old
-synthetic approval and deferral remain in `before.json`; the compiled next
+synthetic approval and deferral remain in `before.json`. The compiled next
 review contains no receipts and remains pending.
 
 ## Finish the unresolved locations
@@ -63,7 +63,7 @@ review_packet --locations "$E/resolved-locations.json" next-review.json "$E/next
 ```
 
 The retained `resolved-review.html` is the actual output. Validation checks exact
-quotes and identities; it cannot establish the reader's semantic choice. The
+quotes and identities. It cannot establish the reader's semantic choice. The
 complete original review/source/map and report remain useful evidence, including
 when an entry was removed from the next snapshot. Removed discussion is not
 silently reintroduced into a new review.
@@ -89,18 +89,18 @@ Each old range gets one result in its original order:
 - `ambiguous`: an unchanged entry's quote occurs more than once. The old line
   number is not used as a tie-breaker.
 - `range-collision`: two old ranges for the same entry would map to one new
-  range. Both stay unresolved rather than silently collapsing separate history.
+  range. Both stay unresolved instead of silently collapsing separate history.
 
 Entry removed/changed takes precedence over quote status, but exact candidates
-are still shown to help a reader. Different entries can share one source range;
-that is supported by the packet exporter and is not a collision. New entries
+are still shown to help a reader. Different entries can share one source range.
+That is supported by the packet exporter and is not a collision. New entries
 have no old associations, so remain unlocated until a reader supplies them.
 
 Only complete display-line sequences match. There is no substring search, fuzzy
 similarity, whitespace trimming, case folding or Unicode normalization. Display
-rules match the HTML exporter: CRLF and CR become LF; BOM, tabs, spaces and
-Unicode are significant; a terminal newline supplies a final empty display line;
-empty source has one empty display line. Source digests always use original
+rules match the HTML exporter: CRLF and CR become LF. BOM, tabs, spaces and
+Unicode are significant. A terminal newline supplies a final empty display line.
+Empty source has one empty display line. Source digests always use original
 bytes, including original line endings. An unchanged quote can still acquire a
 different meaning from surrounding changes, so inspect context. Existing entry
 text, including any prose line-number references, is never rewritten.
@@ -113,14 +113,14 @@ old/next bindings, result counts, per-range `original`, `status`,
 `candidate_count`, `candidates`, and `suggested_locations`.
 `result.to_markdown()` formats the reading view. Serialize the result as JSON or
 pass `result.suggested_locations` to `export_review_html` directly. Outputs are
-deterministic; input bundles and maps remain unchanged.
+deterministic. Input bundles and maps remain unchanged.
 
 The same packet limits apply to each source: valid UTF-8, at most 1 MiB and
 10000 display lines, with no unsupported text controls. The old map has at most
 1000 ranges, 10000 total selected lines and 1048576 UTF-16 quote units. These
 limits are validated again for the suggested map. A whole-line KMP scan handles
 repeated prefixes in linear line-comparison time per range. All exact matches,
-including overlaps, are counted; reports retain only the first 20 candidate
+including overlaps, are counted. Reports retain only the first 20 candidate
 ranges per old location. A count above 20 always remains ambiguous. No truncation
 can turn it into a unique match. Inputs and outputs are in memory, not streamed.
 The existing review bundle and JSON decoder have no new file-size limit.

@@ -38,7 +38,7 @@ E=examples/review-sheet-merge
 ```
 
 Always redirect to a new output filename. Shell redirection truncates a file
-before the command starts; redirecting into an input would destroy that input.
+before the command starts. Redirecting into an input would destroy that input.
 The programs themselves only read files and write stdout/stderr.
 
 The checked-in `merged-agenda.json`, `merged-preview.md`, `merged.csv` and
@@ -57,7 +57,7 @@ and decision-prompt edit:
 
 The report has `format: "moonchat.review-sheet-merge.v1"`, a `conflicts` array and
 `merged_agenda`. Each conflict contains `item_key`, `field`, `base`, `left` and
-`right`. Values are actual JSON values; `null` indicates an absent item or
+`right`. Values are actual JSON values. `null` indicates an absent item or
 reviewer request. For an ordering conflict, the values are arrays of identities.
 A conflict report sets `merged_agenda` to `null`, never to a partially merged
 candidate. All conflicts detected in valid input are reported together.
@@ -66,7 +66,7 @@ Edit one or both CSVs to resolve each differing value, then rerun. To choose the
 editor's text, either set both branches to that text or restore the operations
 cell to the base text so its branch no longer changes that cell. With repeated
 rows for an item, update every copy of its core fields. In the example,
-`operations.csv` is the corrected branch; retrying with it succeeds.
+`operations.csv` is the corrected branch. Retrying with it succeeds.
 
 `merge-report` exits 0 for a successfully computed report, including reports that
 contain conflicts. Automation must inspect `conflicts` or `merged_agenda`.
@@ -78,7 +78,7 @@ point to `merge-report`. Malformed or invalid input exits 1 in every mode.
 - Metadata and participant roster come unchanged from the base agenda. The CSV
   format cannot change source revision, identities or participants.
 - Item keys align existing items. `kind`, `author` and `body` merge separately.
-  One changed side wins over an unchanged side; identical changes coalesce.
+  One changed side wins over an unchanged side. Identical changes coalesce.
   Different two-sided changes conflict.
 - Required requests align by `reviewer` within each item. Separate reviewers'
   prompts can be edited independently. Adding a different reviewer and editing
@@ -86,10 +86,10 @@ point to `merge-report`. Malformed or invalid input exits 1 in every mode.
   conflicts. A review request remains a request, never a human decision.
 - Each item's `evidence_refs` array is an atomic ordered value. A one-sided edit
   or equal two-sided edit is retained exactly, including duplicates. Different
-  two-sided changes conflict rather than guessing the intended reference order.
+  two-sided changes conflict instead of guessing the intended reference order.
 - Deleting an item on one side and leaving it unchanged on the other deletes it.
-  Deleting versus changing any content conflicts. Different new items combine;
-  the same new key must have identical complete content or it conflicts.
+  Deleting versus changing any content conflicts. Different new items combine.
+  The same new key must have identical complete content or it conflicts.
 - The relative order of surviving common-base items is merged as a separate
   field. One-sided reorders are retained, identical reorders coalesce and
   incompatible two-sided reorders conflict. Deletions are excluded first.
@@ -100,12 +100,12 @@ point to `merge-report`. Malformed or invalid input exits 1 in every mode.
 The base and each imported branch must be independently valid under the existing
 agenda rules. The combined candidate is validated again. Independently removing
 the last two required decisions on different branches can make the combination
-invalid even though each branch is valid; this returns a validation error rather
+invalid even though each branch is valid. This returns a validation error rather
 than an agenda. Fix the intended requests in the sheets and retry.
 
 The existing CSV bounds apply independently to each input (1 MiB UTF-8 and
-5,000 nonblank records). A combined agenda can be larger than either branch;
-subsequent CSV export still enforces its own existing limits. No new size or
+5,000 nonblank records). A combined agenda can be larger than either branch.
+Subsequent CSV export still enforces its own existing limits. No new size or
 performance qualification is claimed. Invalid UTF-8, unknown participants,
 non-human required reviewers and malformed repeated rows retain existing errors.
 
@@ -114,11 +114,11 @@ non-human required reviewers and malformed repeated rows retain existing errors.
 `merge_review_sheets(base, left_csv, right_csv, source_bytes)` returns
 `ReviewSheetMerge` or raises on invalid data. Its optional `merged_agenda` is
 available only when the conflict list is empty and the combined agenda passes
-validation. Returned arrays are detached from the base; inputs are not mutated.
+validation. Returned arrays are detached from the base. Inputs are not mutated.
 
 The source file binds the newly compiled pending review. A CSV is not a signed
 receipt or a provenance guarantee. Use the established linked-revision composer
-when retaining earlier bundle history; merging preparation sheets does not alter
+when retaining earlier bundle history. Merging preparation sheets does not alter
 an earlier bundle or inherit its approvals. This workflow does not qualify a
 live host, spreadsheet UI, named human action, receipt delivery or downstream
 MoonBook acceptance.

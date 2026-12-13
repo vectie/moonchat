@@ -1,5 +1,7 @@
 # MoonChat
 
+[中文文档](README_CN.md)
+
 > **Portable review-contract pack · not a chat application or agent runtime.**
 > Read the [product contract](docs/PRODUCT_CONTRACT.md) for the authority and
 > ownership boundary.
@@ -57,13 +59,13 @@ coordination.
 For configuration and structured data, [review-linked JSON edits](docs/REVIEW_JSON_EDITS.md)
 replace explicit typed values at canonical pointers and produce a candidate
 artifact with a fresh pending review. Original objections and named questions
-remain visible; historical approvals never transfer.
+remain visible. Historical approvals never transfer.
 
 Need to change the artifact itself in response to an objection? The
 [review-linked text editing workflow](docs/REVIEW_TEXT_EDITS.md) applies explicit
 exact-quote replacements to retained text and exports a candidate artifact plus
-a linked pending review. It preserves every discussion entry and named request;
-earlier approvals never transfer to edited content.
+a linked pending review. It preserves every discussion entry and named request,
+while earlier approvals never transfer to edited content.
 
 Already have a host-authored bundle but no original agenda? The
 [received-review revision workflow](docs/REVIEW_REVISIONS.md) reopens its
@@ -139,7 +141,7 @@ does not create receipts or replace the original bundle JSON and source bytes.
 Read proposed agenda items and each named reviewer's questions alongside the exact
 DOCX passages that prompted them. The [DOCX planning packet](docs/REVIEW_DOCX_PLANNING.md)
 uses the existing comment importer and preserves every original comment. It is
-draft preparation; native validation and human decision capture remain separate.
+draft preparation. Native validation and human decision capture remain separate.
 
 ## Testing Guidance
 
@@ -159,7 +161,7 @@ For layout changes, also run:
 scripts/fresh-suite-product-home-smoke.sh
 ```
 
-Review `pkg.generated.mbti` after `moon info`; any new public type or function
+Review `pkg.generated.mbti` after `moon info`. Any new public type or function
 should be deliberate because other MoonSuite products may consume it.
 
 ## Worth Noticing
@@ -168,7 +170,7 @@ should be deliberate because other MoonSuite products may consume it.
   concatenation.
 - Selected `books/<book-id>` roots should resolve product state through the
   owning suite root, while accepted outputs remain book-scoped.
-- MoonLib owns the base conversation DTO contract; MoonChat does not fork it.
+- MoonLib owns the base conversation DTO contract, and MoonChat does not fork it.
 - Agent-authored proposals and objections never count as decision receipts.
 - Keep the package independent from UI frameworks and model-provider code.
 
@@ -176,7 +178,7 @@ should be deliberate because other MoonSuite products may consume it.
 
 - MoonTown's collaboration composer authors pending source-bound review bundles
   through the delivered paired local workspace. It verifies snapshot constituents
-  and retains previous source versions; authoring never creates decision receipts.
+  and retains previous source versions. Authoring never creates decision receipts.
 - MoonFind exports a stakeholder-review bundle and consumes the resulting
   pending/accepted record in a compiled MoonFlow graph.
 - MoonBook may import an accepted record as evidence for Bookkeeper closure,
@@ -190,7 +192,7 @@ runtimes or applications.
 Find an objection, a named reviewer's pending items, or receipt evidence with
 `cmd/review_explore`. The [local exploration guide](docs/REVIEW_EXPLORATION.md)
 shows literal text, kind, reviewer and outcome filters. Each matched entry keeps
-all its decisions and receipts; the report clearly distinguishes filtered results
+all its decisions and receipts. The report clearly distinguishes filtered results
 from the original review's full status.
 
 ## Read objections at their source passages
@@ -198,14 +200,14 @@ from the original review's full status.
 [Source-linked offline packets](docs/REVIEW_SOURCE_LOCATIONS.md) connect existing
 review entries to exact quoted line ranges. Jump from a source passage to its
 objections and receipts, or read the excerpts inline when printing. A separate
-location file keeps the original review intact; every unlocated entry stays
+location file keeps the original review intact, and every unlocated entry stays
 visible.
 
 ## Carry source links into a revised artifact
 
 When unchanged passages move, [relocate their exact quoted ranges](docs/REVIEW_SOURCE_RELOCATION.md)
 into the next review packet. The offline report lists every ambiguous, rewritten
-or removed passage and changed entry; only unique matches for unchanged entries
+or removed passage and changed entry. Only unique matches for unchanged entries
 enter the suggested map. Inspect the report, complete unresolved locations in
 context, then export the whole next review with the existing packet command.
 
@@ -245,7 +247,7 @@ then edit the agenda or prepare blank named decision forms. See the
 
 Catalog a saved Slack daily JSON array and explicitly select recorded messages
 for curator-authored questions, objections and proposals. Original message JSON,
-recorded IDs, thread timestamps and reactions remain quoted evidence; archival
+recorded IDs, thread timestamps and reactions remain quoted evidence. Archival
 edit/deletion rows are visible and cannot be selected as current messages.
 Continue through editable agendas, pending bundles and Markdown/HTML handoffs:
 [Slack import guide](docs/REVIEW_SLACK_IMPORT.md) and

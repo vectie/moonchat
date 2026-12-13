@@ -28,10 +28,10 @@ and identical archives. That value deliberately cannot be applied. For each row:
 
 - `keep`: keep the same Word `comment_id`, after checking its current content and
   source scope. A changed passage or comment can be kept only by this explicit
-  editorial choice; its earlier request is still merely proposed.
+  editorial choice. Its earlier request is still merely proposed.
 - `remap`: set a different current Word `comment_id` after inspecting it yourself.
   This supports Word IDs that have been renumbered. Matching text or matching IDs
-  does not prove continuity; the tool never chooses a replacement automatically.
+  does not prove continuity. The tool never chooses a replacement automatically.
 - `drop`: set `comment_id` to JSON `null`. This excludes the item from the new
   selection plan. It does not resolve the earlier objection or erase either
   original DOCX. Retain the old plan and comparison for the omitted concern.
@@ -68,30 +68,30 @@ Supply the **pre-import agenda for the later review scope**, not an agenda alrea
 containing items imported from the old plan. Set its intended source reference,
 revision and time yourself before generating the draft. Re-planning does not infer
 those values or rewrite existing agenda bodies/references. Existing items remain
-your responsibility; check that they still describe the new source. Keep the
+your responsibility. Check that they still describe the new source. Keep the
 participants required by the old plan while transitioning its requests.
 
 The draft binds the exact agenda bytes, original plan bytes and both DOCX archives
 with SHA-256. Any changed input, including JSON reformatting, requires a fresh
-draft. Hashes identify snapshots; they do not authenticate the editor. Preserve
+draft. Hashes identify snapshots. They do not authenticate the editor. Preserve
 these inputs and the completed recipe with the generated plan. The output is the
-existing `moonchat.docx-review.v1` format; transition reasons and comparison fields
+existing `moonchat.docx-review.v1` format. Transition reasons and comparison fields
 stay in the recipe and are not inserted into source evidence as reviewer claims.
 
 - Edit only `action`, `comment_id` and `reason` in existing selection rows. Preserve
   their keys, old IDs, status and change summary. Those fields are rechecked against
   the actual inputs at apply time. Each old key must occur exactly once.
 - Reorder rows if you want a different discussion order. Kept/remapped rows appear
-  in that order; additions follow in their supplied order. Dropped rows disappear
+  in that order. Additions follow in their supplied order. Dropped rows disappear
   only from the new selection plan.
 - Use `additions` for ordinary selection objects documented in
   [DOCX comment intake](REVIEW_DOCX_COMMENTS.md): comment ID, new stable key, kind,
   author, curator note and proposed decisions. You can select any current comment
   not already selected, including a previously unselected old ID.
-  `new_comment_ids` is informational; it lists IDs absent from the earlier DOCX.
+  `new_comment_ids` is informational. It lists IDs absent from the earlier DOCX.
 - Every new key must differ from all previous keys, even dropped ones. A current
-  comment can be selected only once. New authors must already be in the agenda;
-  requested decision owners must be named humans. No Word author is automatically
+  comment can be selected only once. New authors must already be in the agenda.
+  Requested decision owners must be named humans. No Word author is automatically
   granted review authority.
 - To revise retained notes/prompts after the transition, edit `new-selections.json`
   and regenerate its planning packet. The transition recipe describes the exact
@@ -105,15 +105,15 @@ stay in the recipe and are not inserted into source evidence as reviewer claims.
 Both files must satisfy the [existing classic-DOCX subset](REVIEW_DOCX_COMMENTS.md):
 1–1,000 comments each, no tracked changes or modern threaded/resolved-comment
 metadata, 16 MiB compressed archive, 4 MiB per parsed part, and 1,048,576 logical
-source characters. A later document with zero comments is currently unsupported;
-its absence of comments must not be treated as resolution. This tool cannot
+source characters. A later document with zero comments is currently unsupported.
+Its absence of comments must not be treated as resolution. This tool cannot
 convert Word documents or refresh an already imported/edited agenda.
 
 Each JSON input and each re-plan output is limited to 4 MiB. Complete selected
 passages are used for the import-candidate checks, with the existing 16 MiB
 imported-evidence bound. Comparison identifies changes in complete passage hashes,
 including edits beyond the displayed quote preview. No file is extracted,
-rewritten or fetched. All inputs are read locally; output is written only to stdout
+rewritten or fetched. All inputs are read locally. Output is written only to stdout
 after successful checks. Failure exits 1 with stderr and empty stdout. Redirect to
 **new paths only** because the shell truncates its destination before reading inputs.
 

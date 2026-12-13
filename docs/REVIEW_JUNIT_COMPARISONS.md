@@ -26,7 +26,7 @@ The synthetic example has six cases in each report and six comparison groups:
 
 - The invoice case changes from `failure` to `no-failure-reported`. Its old failure
   and logs remain available. No pass or fix is asserted.
-- Backup restore changes from `skipped` to `failure`; both messages are retained.
+- Backup restore changes from `skipped` to `failure`. Both messages are retained.
 - The retired check's earlier `error` is absent in the later report. The selected
   objection asks why the case is missing and whether it should be rerun.
 - Smoke is unchanged despite changing its report position.
@@ -51,7 +51,7 @@ review_compose bundle /tmp/changed-tests-agenda.json examples/review-junit-compa
 Those native commands were **not run or qualified** for this delivery. Native
 validation may still reject a preparation draft, especially a question-only agenda
 with no required decision. Use the existing agenda/predecessor workflow for review
-revisions; this comparison does not establish bundle lineage or transfer approvals.
+revisions. This comparison does not establish bundle lineage or transfer approvals.
 
 ## Understand the comparison
 
@@ -76,7 +76,7 @@ ambiguous groups. `changed_fields` lists case-evidence differences, including
 reported time, file/line metadata, logs, signals and status. Identity changes
 appear as absent plus added groups. Formatting and aggregate-count changes may
 change report digests without changing case rows. Suite properties, suite-level
-logs and vendor extensions are outside the existing parser subset; retain the XML.
+logs and vendor extensions are outside the existing parser subset. Retain the XML.
 
 `outcome_change` describes only unique matched summary statuses. It can mark a
 new failure/error report, a failure/error no longer reported, a status change or
@@ -89,7 +89,7 @@ a pass, resolution, release eligibility or review completion.
 Rows are ordered by first appearance in the before report, followed by identities
 new in the after report. Their zero-based `index` belongs only to this exact pair
 of report snapshots. Each case retains its own original report index. Summary
-counts count identity groups, not cases; `before_case_count` and `after_case_count`
+counts count identity groups, not cases. `before_case_count` and `after_case_count`
 separately record catalog sizes without trusting XML suite count attributes.
 
 ## Select evidence for named review questions
@@ -108,9 +108,9 @@ proposal), existing participant `author`, nonblank curator `note`, and `decision
 Each requested decision has an existing human `reviewer` and a nonblank `prompt`.
 An objection must request a decision. Duplicate keys, duplicate selected indexes,
 unknown people and agent decision owners are refused. An ambiguous or absent row
-may be deliberately selected to ask for clarification; the complete ambiguity or
+may be deliberately selected to ask for clarification. The complete ambiguity or
 old evidence follows it into the agenda. Unselected rows remain in the comparison
-and original XML, rather than being declared resolved.
+and original XML instead of being declared resolved.
 
 The draft retains agenda metadata, existing items and participants. For each
 selected row it appends the note plus a labeled JSON evidence block containing the
@@ -118,7 +118,7 @@ source reference/revision/digest, both report references/digests, matching limit
 and the full selected comparison row. Both report references are also ordinary
 `evidence_refs`. Keep these through editing so the reader can trace each claim to
 its side and source. Re-import into that resulting agenda is refused on key reuse.
-The source can be a release proposal; no relationship between the reports and the
+The source can be a release proposal. No relationship between the reports and the
 source checkout is inferred. Source/report byte changes require explicit selection
 updates, not receipt carry-forward. Hashes identify bytes, not their signer.
 
@@ -128,14 +128,14 @@ Reports use the existing UTF-8, unnamespaced JUnit-style `testsuite`/`testsuites
 subset: 2 MiB each, 5,000 cases and suite nesting depth 32. DTD/entity declarations
 are refused. Empty reports are allowed and cannot produce a completion claim.
 Agenda/selection inputs are at most 2 MiB each and the reviewed source 8 MiB.
-Comparison JSON is limited to 16 MiB; draft JSON to 8 MiB. Serialization bounds
+Comparison JSON is limited to 16 MiB. Draft JSON to 8 MiB. Serialization bounds
 are checked incrementally before the destination is created. Reduce the retained
 report scope deliberately if necessary, keeping the original reports separately.
 
 Only explicitly supplied local files are read. Evidence strings stay plain JSON
 and are never executed. Output creation is exclusive and begins only after all
 validation/serialization checks pass. A write failure may leave a partial newly
-created file; preserve the original inputs and choose a fresh path when retrying.
+created file. Preserve the original inputs and choose a fresh path when retrying.
 No files are shared. Selected logs may be sensitive, so review before sharing.
 
 ```sh

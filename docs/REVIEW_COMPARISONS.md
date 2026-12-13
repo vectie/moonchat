@@ -21,7 +21,7 @@ statuses, followed by added, changed, removed and unchanged counts for:
 - Decision receipts, including rationale, evidence and original source digest
 
 Objects match by their explicit stable IDs. Changed objects show both complete
-versions; removed objects show the old content so discarded objections remain
+versions. Removed objects show the old content so discarded objections remain
 visible. Added objects show their new content. Array order changes are reported
 separately and do not count as content edits. Keep agenda item keys stable during
 spreadsheet edits to get useful comparisons. An ID rename is removal plus addition.
@@ -42,7 +42,7 @@ review_compare --source-text --context 1 before.json before-source.md after.json
 The source section appears after both review identities/statuses and before the
 existing discussion and decision comparison. It includes every added or removed
 line, with three unchanged context lines on each side by default. `--context`
-accepts integers from 0 through 20 and requires `--source-text`; both options go
+accepts integers from 0 through 20 and requires `--source-text`. Both options go
 before the four paths. Nearby edits share a hunk, distant edits get separate
 hunks, and the report counts omitted unchanged lines. Zero context still shows
 every changed line. Repeated lines align deterministically, preferring removal
@@ -54,8 +54,8 @@ physical line. A dash in a number column means the line is absent on that side.
 String quotes and escapes make whitespace, tabs and line endings visible:
 `"owner: ops\r\n"` differs from `"owner: ops\n"`, and a missing final newline
 is visible. CRLF, CR and LF each end a physical line. An empty source has zero
-lines; a terminal newline does not invent another line. A UTF-8 BOM is retained
-and displayed as `\uFEFF`. Unicode text stays readable; source markup remains
+lines. A terminal newline does not invent another line. A UTF-8 BOM is retained
+and displayed as `\uFEFF`. Unicode text stays readable. Source markup remains
 literal text in an indented block. This is a textual diff, not an interpretation
 of document semantics or a verified mapping from an objection to a source line.
 
@@ -66,7 +66,7 @@ review_compare --source-text --context 1 examples/review-source-comparison/befor
 ```
 
 Its output is retained as `examples/review-source-comparison/changes.md`. The
-pilot changes its traffic limit and rollback owner; the existing objection
+pilot changes its traffic limit and rollback owner. The existing objection
 also changes and another objection is added. Source edits and their discussion
 are visible together, while the new review remains pending. All people and
 review records in the example are fictional.
@@ -78,7 +78,7 @@ Text mode accepts valid UTF-8, at most 1 MiB and 2000 physical lines per source.
 It uses a bounded longest-common-subsequence table of at most 2001 × 2001
 integer cells. Its source section has at most 4000 data rows, with JSON escaping
 possibly expanding each line. The existing review/discussion output has no new
-size limit; all inputs and the complete output remain in memory.
+size limit. All inputs and the complete output remain in memory.
 
 Invalid UTF-8, either exceeded source limit, invalid context, unrelated scopes
 or any failed full-bundle validation exit with a diagnostic and no stdout.
@@ -93,7 +93,7 @@ This is a comparison of verified snapshots, not proof of journal ancestry or a
 semantic source-document diff. Optional source text comparison is literal line
 comparison. It shows existing predecessor fields but does not
 verify their lineage. A receipt disappearing or changing in the second snapshot
-is visible; this tool does not authorize deleting or rewriting journal evidence.
+is visible. This tool does not authorize deleting or rewriting journal evidence.
 An old approval is not copied to the new source. Retain both JSON bundles and
 both source versions. Reference paths are printed, never fetched. No host UI,
 reviewer authentication, live decision capture, or receiving-host acceptance is

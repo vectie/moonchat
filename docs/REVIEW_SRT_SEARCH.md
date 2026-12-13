@@ -25,7 +25,7 @@ Then follow [the existing agenda, preview and native bundle workflow](REVIEW_SRT
 Search itself never creates a review item or human approval.
 
 No matches returns an empty list. Invalid windows, empty criteria and malformed
-SRT fail. Existing SRT input limits apply; results include all matching cues
+SRT fail. Existing SRT input limits apply. Results include all matching cues
 within the 10,000-cue source limit. Use fresh output paths when redirecting.
 
 Focused MoonBit and retained native composer tests qualify this local journey.

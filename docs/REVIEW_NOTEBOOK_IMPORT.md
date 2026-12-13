@@ -7,13 +7,13 @@ original notebook supplies the source digest, including metadata and saved
 outputs. You do not have to copy code and results into a separate text artifact.
 
 This workflow never starts a kernel, reruns code, renders Markdown/HTML, opens
-attachments, loads widgets or follows URLs. Saved outputs may be stale or edited;
-an execution count does not establish when, how or whether code was executed.
+attachments, loads widgets or follows URLs. Saved outputs may be stale or edited.
+An execution count does not establish when, how or whether code was executed.
 Cell metadata, author names and notebook text do not identify a human reviewer.
 
 ## Try the retained example
 
-Build `cmd/review_notebook` in your pinned native environment; the delivery's
+Build `cmd/review_notebook` in your pinned native environment. The delivery's
 `BUILD.md` gives repeatable commands and exact executable locations. From the
 repository root, with that executable available as `review_notebook`:
 
@@ -44,24 +44,24 @@ and zero receipts. The catalog, imported agenda, Markdown and bundle checked int
 1. Run `catalog`. It returns the exact `notebook_digest`, notebook metadata and
    zero-based `cell_index` values, with cell IDs where available. It includes
    decoded source, execution counts and static output summaries. Rich payloads
-   and cell attachments remain in the original notebook; MIME names are listed.
+   and cell attachments remain in the original notebook. MIME names are listed.
 2. Copy the selection plan. Set `format` to `moonchat.review-notebook.v1` and
    `notebook_digest` to the catalog digest. Every entry in `cells` requires
    `cell_index`, unique stable `key`, `kind`, `author`, `note` and `decisions`.
 3. Use an existing participant as curator `author`. `kind` is `question`,
-   `objection` or `proposal`; `note` is your own nonempty explanation. Decision
+   `objection` or `proposal`. `note` is your own nonempty explanation. Decision
    requests use existing `reviewer` and `prompt` fields. Ordinary agenda rules
    apply, including a decision request for every objection.
 4. Set the agenda's `source_artifact_ref` to the workspace-relative path where
    this exact notebook will be retained. The local CLI filename does not change
    the portable reference. The notebook itself is the reviewed artifact.
-5. Preview and export. Selection order determines appended item order; existing
+5. Preview and export. Selection order determines appended item order. Existing
    items are preserved. Edit the imported agenda through the ordinary
    [agenda workflow](REVIEW_AGENDA.md) or [spreadsheet workflow](REVIEW_SHEETS.md).
 
 The existing native composer validates the entire result, including `agenda`
-mode. Run imports against the original agenda to regenerate deterministically;
-importing again into the already imported agenda fails on item-key collisions.
+mode. Run imports against the original agenda to regenerate deterministically.
+Importing again into the already imported agenda fails on item-key collisions.
 Keep item keys when changing wording so the usual generated identities remain
 stable. The supplied `edited-agenda.json` demonstrates changing a decision prompt
 while preserving imported evidence and item identity.
@@ -73,13 +73,13 @@ review_packet review.json examples/review-notebook/forecast.ipynb > review.html
 ```
 
 The HTML packet shows notebook JSON as escaped source text and review bodies as
-literal text; it is not a notebook renderer. The ordinary packet's stricter
+literal text. It is not a notebook renderer. The ordinary packet's stricter
 1 MiB source/10,000-line limit still applies. Larger supported notebooks can use
 the ordinary Markdown review. No browser-rendering qualification is claimed.
 
 Any changed notebook bytes, including a save that only reformats JSON, require a
 new catalog digest and explicit selections. Indexes identify cells only within
-that exact snapshot; cell IDs are provenance, not an automatic rebase or refresh
+that exact snapshot. Cell IDs are provenance, not an automatic rebase or refresh
 mechanism. For a retained prior review, use the existing composer predecessor
 workflow and a new source revision label. Old receipts do not transfer.
 
@@ -94,7 +94,7 @@ Notebook-level extension fields outside metadata stay in the retained original
 file. Unselected cells are not copied into selected review bodies.
 
 String-array fields are concatenated without inserting line breaks. Traceback
-frames are separated by LF in the reading section; their original boundaries and
+frames are separated by LF in the reading section. Their original boundaries and
 strings remain in the evidence JSON. No ANSI processing, widget interpretation,
 Markdown evaluation, image decoding or code execution is performed. Original
 cell JSON is reserialized, not byte-for-byte source formatting. The source digest
@@ -107,7 +107,7 @@ order, kernel availability, reviewer identity or receiving-product acceptance.
 
 ## Supported notebook subset
 
-- UTF-8, optional BOM, `nbformat` 4 with minor versions 0–5; required notebook
+- UTF-8, optional BOM, `nbformat` 4 with minor versions 0–5. Required notebook
   metadata object and cells array. Empty notebooks can be cataloged.
 - Markdown, raw and code cells with metadata objects and `source` as a string or
   array of strings, including empty strings/arrays. Hidden-source metadata does
@@ -117,23 +117,23 @@ order, kernel availability, reviewer identity or receiving-product acceptance.
 - Code cells require `execution_count` (null or nonnegative 32-bit integer) and
   an outputs array. Non-code cells with execution fields and code attachments
   are rejected by this bounded reader.
-- `stream` outputs with stdout/stderr and string/string-array text; `error`
-  outputs with string name/value and a string-array traceback; `display_data`
+- `stream` outputs with stdout/stderr and string/string-array text. `error`
+  outputs with string name/value and a string-array traceback. `display_data`
   and `execute_result` with metadata and MIME-data objects. Execute-result
-  counts must be nonnegative 32-bit integers. They need not equal the cell count;
-  both values remain visible without claiming either is current.
+  counts must be nonnegative 32-bit integers. They need not equal the cell count.
+  Both values remain visible without claiming either is current.
 - `text/plain` is the only rich display representation decoded for reading.
   Other MIME types are listed and retained in complete selected-cell JSON.
-  `application/json` and `+json` values may be arbitrary JSON; other MIME values
+  `application/json` and `+json` values may be arbitrary JSON. Other MIME values
   must be strings or string arrays. Markdown/raw attachments use the same MIME
   rules and remain uninterpreted evidence.
 - Unknown notebook major/minor versions, cell types or output types fail clearly,
   including in unselected cells. Required structure is checked across the entire
-  notebook; opaque metadata and extension fields are preserved, not validated.
+  notebook. Opaque metadata and extension fields are preserved, not validated.
 
 Limits: notebook at most 4 MiB, up to 1,000 cells and 1,000 saved outputs total,
 1–100 distinct selected cells, and at most 16 MiB of UTF-8 imported bodies. Inputs
-are read into memory; this is not a streaming reader or full nbformat validator.
+are read into memory. This is not a streaming reader or full nbformat validator.
 Existing agenda limits and source exporters' separate limits still apply.
 
 The format interpretation follows the official

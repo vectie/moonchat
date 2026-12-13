@@ -3,31 +3,31 @@
 - [Curate local Slack daily messages](REVIEW_SLACK_IMPORT.md): catalog supported
   snapshots and archival warnings, then select quoted evidence for named review.
 
-- [Compare review revisions and source text](REVIEW_COMPARISONS.md) — inspect
+- [Compare review revisions and source text](REVIEW_COMPARISONS.md): inspect
   numbered source edits with context alongside discussion and decision changes.
-- [Import GitHub review threads](REVIEW_GITHUB_IMPORT.md) — bring selected local
+- [Import GitHub review threads](REVIEW_GITHUB_IMPORT.md): bring selected local
   REST comment exports into editable agendas with original code and reply context.
 
-- [Offline source-inclusive review packets](REVIEW_HTML_PACKETS.md) — export a
+- [Offline source-inclusive review packets](REVIEW_HTML_PACKETS.md): export a
   self-contained HTML reading and print view with source, discussion and receipts.
-- [Revise received host reviews](REVIEW_REVISIONS.md) — reopen a portable bundle
+- [Revise received host reviews](REVIEW_REVISIONS.md): reopen a portable bundle
   without its original agenda and preserve host identities in a pending revision.
-- [Spreadsheet review editing](REVIEW_SHEETS.md) — export, edit and import
+- [Spreadsheet review editing](REVIEW_SHEETS.md): export, edit and import
   structured comments, evidence references and named decision requests as CSV.
-- [Selected source excerpts](REVIEW_EXCERPTS.md) — turn explicit transcript line
+- [Selected source excerpts](REVIEW_EXCERPTS.md): turn explicit transcript line
   selections into cited, editable agenda items without inferring decisions.
-- [Editable review agendas](REVIEW_AGENDA.md) — prepare, preview and revise a
+- [Editable review agendas](REVIEW_AGENDA.md): prepare, preview and revise a
   pending review against local artifact bytes.
-- [Product contract](PRODUCT_CONTRACT.md) — ownership, authority, canonical
+- [Product contract](PRODUCT_CONTRACT.md): ownership, authority, canonical
   IDs, consumers and promotion boundary.
-- [Portable review workflow](../workflows/portable-conversation-review.md) —
+- [Portable review workflow](../workflows/portable-conversation-review.md):
   import, decision and projection lifecycle.
-- [Review authority policy](../policies/conversation-review-authority.md) —
+- [Review authority policy](../policies/conversation-review-authority.md):
   agent-versus-human decision boundary.
-- [MoonFlow adapter port](../providers/moonflow-review-adapter.port.md) —
+- [MoonFlow adapter port](../providers/moonflow-review-adapter.port.md):
   execute, reconcile and short-lived health contract.
-- [Root README](../README.mbt.md) — implementation map and focused checks.
-- [UI-to-UI use cases](qualification/UI_TO_UI_USE_CASES.md) — qualification
+- [Root README](../README.mbt.md): implementation map and focused checks.
+- [UI-to-UI use cases](qualification/UI_TO_UI_USE_CASES.md): qualification
   through MoonFind and MoonBook's existing Rabbita surfaces, with no duplicate
   MoonChat application.
 

@@ -37,10 +37,10 @@ No JavaScript, network requests, active evidence links or provider is added.
 2. Choose an entry ID from the discussion, its one-based inclusive line range,
    and the complete literal text of those lines. Add a second range when an
    objection needs more than one passage. Ranges may overlap across or within
-   entries; an identical entry/range pair may appear only once.
+   entries. An identical entry/range pair may appear only once.
 3. Store the following separate JSON file and pass it with `--locations` before
    the bundle and source paths. The example IDs/digest are from the retained
-   fixture; substitute your own values.
+   fixture. Substitute your own values.
 
 ```json
 {
@@ -86,7 +86,7 @@ let html = @review.export_review_html(bundle, source_bytes, locations~)
 
 The public `ReviewSourceLocations` and `ReviewSourceLocation` types also support
 direct construction. Both paths receive the same semantic validation when
-exporting. Parsing checks the JSON shape and format; it cannot validate source
+exporting. Parsing checks the JSON shape and format. It cannot validate source
 binding until the bundle and bytes are available. The pure export is deterministic
 and does not mutate either input.
 
@@ -96,7 +96,7 @@ The existing packet source limit remains 1 MiB and 10000 display lines. A map ma
 contain at most 1000 ranges, totaling at most 10000 selected lines (overlapping
 lines count once for each range) and 1048576 UTF-16 code units of quoted text
 (including repeated quotes). All data and output are in memory. The existing
-review contract has no new total bundle limit; the location-file JSON decoder
+review contract has no new total bundle limit. The location-file JSON decoder
 still reads the complete local file before validating the map.
 
 The exporter verifies location quotes, source identity and entry existence.
@@ -105,7 +105,7 @@ not proof of semantic relevance, resolved dissent or human approval. Locations
 are deliberately separate from review evidence and do not alter contract IDs,
 event IDs, receipts, review status or knowledge acceptance. Retain the original
 bundle, exact source and location file alongside the derived HTML. A reused
-review ID/entry ID on unchanged source can use the same map; if the entry's
+review ID/entry ID on unchanged source can use the same map. If the entry's
 meaning changes, inspect its association again. Changed source bytes require a
 new map and review binding.
 
@@ -116,5 +116,5 @@ technology, a particular browser or receipt delivery.
 
 For a revised artifact, the [source-link relocation workflow](REVIEW_SOURCE_RELOCATION.md)
 can prepare a separately bound next map from unchanged entries and unique exact
-quotes. It reports ambiguous and changed passages for explicit reader editing;
-it never silently repairs the old map or overwrites the original review.
+quotes. It reports ambiguous and changed passages for explicit reader editing.
+It never silently repairs the old map or overwrites the original review.

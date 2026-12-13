@@ -52,7 +52,7 @@ This is a derived reading output, not an import format or decision editor.
 Retain the original JSON and source separately. Existing receipts are displayed,
 not authenticated or created. An accepted MoonChat review does not deliver a
 receipt, execute a proposal, or make a receiving product accept its claims.
-Prior revisions are identified by reference/digest only; retain and export them
+Prior revisions are identified by reference/digest only. Retain and export them
 separately to inspect prior dissent. The packet does not claim to be a stored
 journal or an actual qualified host journey.
 
@@ -64,18 +64,18 @@ It does not reopen received bundles, edit agendas or replace a consuming host.
 
 - Source must be valid UTF-8, at most 1 MiB and 10000 display lines.
 - LF, CRLF and CR are normalized to LF in the display only. A final newline adds
-  an empty final display line; an empty source has one empty display line.
+  an empty final display line. An empty source has one empty display line.
 - Tab is retained with a four-column display width. C0 controls other than tab,
-  CR and LF, plus DEL, are rejected rather than silently omitted. Unicode text
-  and its normal browser shaping are retained; this is not a hex viewer.
+  CR and LF, plus DEL, are rejected instead of silently omitted. Unicode text
+  and its normal browser shaping are retained. This is not a hex viewer.
 - Source markup is literal text, never rendered as HTML or Markdown. A binary
   artifact can still use the existing source-bound Markdown review exporter,
   which does not embed its bytes.
 - The existing contract has no new total bundle-size limit. Inputs and the
-  complete generated HTML are in memory; this is not a streaming renderer.
+  complete generated HTML are in memory. This is not a streaming renderer.
 - Source line numbers are display references, not parsed evidence locations or
   a claim that an entry's prose line citation has been verified. Optional explicit
-  location maps verify exact quoted ranges rather than interpreting prose citations.
+  location maps verify exact quoted ranges instead of interpreting prose citations.
 
 ## Focused checks
 
@@ -87,4 +87,4 @@ control bytes and predecessor visibility. The actual CLI sample is retained at
 
 The HTML uses semantic headings, navigation, visible focus styles and print
 CSS. Static output checks do not establish assistive-technology, cross-browser
-or real-host qualification; those remain consumer testing responsibilities.
+or real-host qualification. Those remain consumer testing responsibilities.

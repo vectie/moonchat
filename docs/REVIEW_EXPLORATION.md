@@ -17,7 +17,7 @@ moon run cmd/review_explore --target native -- examples/review-explore/approved.
 Redirect only to a new path, never an input: shell redirection truncates its
 output before MoonChat can read it. No files, receipts or review status are
 changed. Evidence references are displayed, never fetched. These examples use
-fictional people and receipts; the checked-in reports are actual CLI outputs.
+fictional people and receipts. The checked-in reports are actual CLI outputs.
 Portable source references still name their original fixture locations.
 
 ## Filters
@@ -32,7 +32,7 @@ browse every entry with its associated decisions.
   bytes, unrelated participants, timestamps or digests. No regex, tokenization,
   fuzzy matching, Unicode normalization or automatic case folding.
 - `--kind`: exactly `question`, `objection` or `proposal`.
-- `--reviewer`: exact participant ID, not display name; finds required decisions
+- `--reviewer`: exact participant ID, not display name. Finds required decisions
   assigned to that participant. An unknown ID is an error. A participant with no
   assigned decisions produces an explicit empty result.
 - `--outcome`: `pending` (no receipt), `approve`, `reject`, `defer`, or `none`
@@ -57,12 +57,12 @@ A no-match report still carries source identity and full-review status. It does
 not mean there is no dissent or that the review is complete. This partial view
 is not an importable bundle or a replacement for the complete review handoff.
 Use `review_export` for the complete report and retain original JSON and source
-bytes for exact evidence. Dynamic values use literal blocks; line endings are
+bytes for exact evidence. Dynamic values use literal blocks. Line endings are
 normalized for display, as in the existing Markdown exporter.
 
 The pure API is `explore_review(bundle, source_bytes, text?, kind?, reviewer?,
 outcome?)`. It validates the full input before applying filters, returns a
 deterministic String, and leaves input objects untouched. An invalid hidden
-entry or wrong source still fails. No result is printed on CLI validation error;
-the command exits 1 with stderr diagnostics. There is no pagination, live
+entry or wrong source still fails. No result is printed on CLI validation error.
+The command exits 1 with stderr diagnostics. There is no pagination, live
 search index, host screen, provider integration or new decision authority.

@@ -50,11 +50,11 @@ parent/child selections reject the whole plan. Disjoint edits are order
 independent. Expected values compare decoded serialization, including object
 member order and exact numeric token spelling: `50`, `50.0` and `5e1` are distinct
 expected values. An equivalent object written in a different member order may
-fail the expected-value check; deliberately reordering its replacement counts
+fail the expected-value check. Deliberately reordering its replacement counts
 as a source change. Copy complete selected objects in catalog/source order.
 Copy exact numeric values from this catalog or the original source. No-op
-replacements are refused. Strings remain strings; numbers remain numbers;
-null never means deletion.
+replacements are refused. Strings remain strings. Numbers remain numbers.
+Null never means deletion.
 
 Unselected data is retained semantically, including large integers and precise
 decimal token spellings. Output formatting is canonical pretty JSON with one
@@ -67,9 +67,9 @@ Original source and review bytes are never overwritten by the commands.
 Every mode validates the whole edit set before emitting candidate output.
 Errors use stderr and a nonzero exit, with empty stdout. Changed source or
 bundle bytes, stale expected values, unknown entries and invalid late edits
-require a fresh plan or correction; they never partially apply a change.
+require a fresh plan or correction. They never partially apply a change.
 
-Commands write stdout only. Redirect to new paths, never inputs; shell
+Commands write stdout only. Redirect to new paths, never inputs. Shell
 redirection occurs before validation and may leave an empty file on failure.
 The candidate reference is portable metadata, not a file-save destination.
 Store generated source bytes at that reference when organizing your workspace,

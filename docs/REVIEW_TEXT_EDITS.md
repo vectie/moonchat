@@ -8,7 +8,7 @@ the gap between discussing a change and preparing changed content for review.
 The existing review revision workflow edits **discussion**. This workflow edits
 the **source artifact** while preserving every discussion entry and named request.
 An editor's replacement is not proof that an objection is resolved. Every prior
-approve/reject/defer receipt stays in the retained predecessor; the candidate
+approve/reject/defer receipt stays in the retained predecessor. The candidate
 review has no receipts. A human must review the new scope explicitly.
 
 ## Try the synthetic release-brief workflow
@@ -45,16 +45,16 @@ The last argument is the portable reference where you retain the original bundle
 not another file to read. Actual fixture outputs are alongside the selected plan.
 The source and bundle modes perform the same whole-plan validation before any
 stdout output. The source mode emits exact candidate bytes without adding a
-newline. Preserve these bytes and the bundle together; its source digest binds
+newline. Preserve these bytes and the bundle together. Its source digest binds
 them. Keep the plan to explain which original discussion and passages motivated
 the changes.
 
 Commands never write an input, install dependencies, contact a provider or apply
 a review decision. Shell redirection occurs before a command starts: always use
 new output paths, never an input path. If an export fails, a newly redirected
-file may be empty; do not treat it as a result. This is a read-only generator,
+file may be empty. Do not treat it as a result. This is a read-only generator,
 not a transactional multi-file storage manager. The declared candidate reference
-is portable metadata; the command does not create folders or save at that path.
+is portable metadata. The command does not create folders or save at that path.
 Place candidate bytes there when organizing a retained workspace.
 
 ## Edit semantics and recovery
@@ -62,12 +62,12 @@ Place candidate bytes there when organizing a retained workspace.
 - Coordinates always refer to the original source, even if earlier replacements
   add or remove lines. Input edit order does not change the candidate result.
 - Ranges must not overlap. Choose a single combined replacement when two
-  suggestions touch the same lines; no side is selected automatically.
+  suggestions touch the same lines. No side is selected automatically.
 - `quote` must include every exact selected byte represented as UTF-8, including
   line terminators. No trimming, newline normalization or fuzzy matching occurs.
 - An empty replacement deletes the selected lines. Include existing text plus
   additional lines to insert nearby. A replacement without a final newline can
-  intentionally join with the following original line; inspect the full preview.
+  intentionally join with the following original line. Inspect the full preview.
 - Keep both binding digests unchanged. Changed bundle serialization, changed
   source bytes, stale quotes, missing discussion entries and invalid references
   fail with no candidate output. Prepare a fresh plan against the intended retained
@@ -77,14 +77,14 @@ Place candidate bytes there when organizing a retained workspace.
   entry. Entry references express editor intent, not authenticated authorship or
   an automatic judgment that the concern has been answered.
 - The source reference and revision must both change. Original bundles and
-  sources remain historical; the new bundle links the exact predecessor bytes.
+  sources remain historical. The new bundle links the exact predecessor bytes.
   The host still owns retention, identity, storage, receipt delivery and acceptance.
 
 Supported scope: nonempty UTF-8 source up to 1 MiB and 10,000 physical lines,
-LF or CRLF (including mixed LF/CRLF), tabs and Unicode; 1–100 selected edits.
+LF or CRLF (including mixed LF/CRLF), tabs, Unicode, and 1–100 selected edits.
 Unsupported controls, bare CR, empty candidate content, unchanged replacements,
 duplicate keys, overlapping ranges and oversized source/replacements are refused.
-Inputs are in-memory; this is not a streaming or binary/document-format editor.
+Inputs are in-memory. This is not a streaming or binary/document-format editor.
 Use the existing DOCX tools for annotated Word material. Original byte-coordinate
 edit plans are separate from the HTML packet's normalized display-line locations.
 
@@ -92,10 +92,10 @@ edit plans are separate from the HTML packet's normalized display-line locations
 
 Open the resulting bundle and source with the existing `review_packet`,
 `review_export` or `review_decide prepare` commands. Each named reviewer must
-decide again. The predecessor retains historical objections and receipts; the
+decide again. The predecessor retains historical objections and receipts. The
 candidate retains every current discussion entry as well. You may use the
 existing source-location relocation workflow separately to inspect moved exact
-quotes; rewritten passages require new explicit locations.
+quotes. Rewritten passages require new explicit locations.
 
 The pure APIs are `prepare_review_text_edits`, `parse_review_text_edits`,
 `apply_review_text_edits` and `preview_review_text_edits`. Application returns
@@ -117,5 +117,5 @@ remain unqualified.
 Run the verifier with `moon run scripts/verify-text-edits.mbtx --target wasm
 --target-dir /absolute/external/target -- /absolute/review_edit.exe
 /absolute/review_decide.exe /absolute/review_export.exe /absolute/source-root`
-in a prepared environment. Its Wasm automation invokes actual native executables;
-it does not replace production behavior with a scripted model.
+in a prepared environment. Its Wasm automation invokes actual native executables.
+It does not replace production behavior with a scripted model.

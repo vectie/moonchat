@@ -14,7 +14,7 @@ and the existing native `cmd/review_compose` executable.
    reference and revision, explicit timestamp, participants, and review items.
    Each item names `cues`, a written question/proposal/objection, an author, and
    explicit named-human decision requests. Cue speaker labels do not select a
-   participant or grant identity. Only selected cues are included; this is not a
+   participant or grant identity. Only selected cues are included. This is not a
    claim that all meeting dissent has been captured. Review the full cue listing.
 3. Prepare an editable ordinary agenda:
    `moon run cmd/review_vtt -- agenda meeting.vtt selection.json > agenda.json`
@@ -28,17 +28,17 @@ snapshot copied byte-for-byte to the local composer, including original BOM and
 line endings. The composer hashes that exact source and enforces the established
 participant, decision, and pending-review contract. It never adds decision receipts.
 Later source changes require a new source revision and the existing linked agenda
-revision workflow. The intermediate `agenda` mode is authoring data; the composer
+revision workflow. The intermediate `agenda` mode is authoring data. The composer
 remains the canonical validator and preview.
 
 Timing labels and verbatim multiline text are retained in source order. Repeated
-cue identifiers and overlapping cues are valid; one-based ordinal selection makes
+cue identifiers and overlapping cues are valid. One-based ordinal selection makes
 them unambiguous. WEBVTT metadata, NOTE, STYLE and REGION blocks are not executed
 or included as cue evidence. Voice markup stays literal recorded text. Empty,
 malformed, backwards-timed, non-UTF-8, NUL-containing or oversized inputs fail
 without invoking the composer. Limits: 2 MiB per input, 10,000 cues, 256 items,
 and 256 selected cues per item. This is a bounded text reader, not a full WebVTT
-renderer or media validator; unsupported timing syntax is rejected.
+renderer or media validator. Unsupported timing syntax is rejected.
 
 Continue with [review agendas](REVIEW_AGENDA.md), then the existing
 [source-bound reviewer choices](REVIEW_DECISIONS.md) in an identity-verifying host.

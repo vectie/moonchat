@@ -34,7 +34,7 @@ unsupported channel event. The plan selects only the proposal and objection,
 retaining a prior agenda question and producing two blank named decisions.
 `review_slack bundle`, `preview` and `html` produce those derived outputs
 directly. Edit the returned agenda before composing if wording needs refinement.
-All outputs use existing bundle contracts; no receipt is created by import.
+All outputs use existing bundle contracts. No receipt is created by import.
 
 For your own file, copy its catalog `source_digest` into a
 `moonchat.review-slack.v1` plan. Supply each selection's `ordinal`, stable unique
@@ -47,9 +47,9 @@ The returned agenda carries a machine-checked `source_digest_constraint`.
 The ordinary composer checks it against the supplied bytes after reloading the
 agenda, so wording edits cannot silently rebind old message evidence to a new
 daily file. Keep that field when editing. For a changed export, start from a
-fresh preparation agenda and recatalog/reselect, rather than rebinding an old
-imported agenda. Legacy hand-authored agendas without the field remain unbound;
-the importer adds the constraint. This is an integrity guard against accidental
+fresh preparation agenda and recatalog/reselect instead of rebinding an old
+imported agenda. Legacy hand-authored agendas without the field remain unbound.
+The importer adds the constraint. This is an integrity guard against accidental
 reuse, not a signature or tamper-proof format: deliberately deleting/replacing
 the constraint changes the authoring scope. Reimport any rejected candidate-1
 Slack agenda, which predates this constraint, before using it.
@@ -59,11 +59,11 @@ Slack agenda, which predates this constraint, before using it.
 Grounding: Slack's [How to read Slack data exports](https://slack.com/help/articles/220556107-How-to-read-Slack-data-exports),
 consulted 2026-10-13, describes per-conversation daily JSON files, message fields,
 subtypes, reaction metadata and retained edit/deletion history. This importer
-implements the narrower local profile below; it is not a general Slack API,
+implements the narrower local profile below. It is not a general Slack API,
 archive replay or export-completeness implementation.
 
 - Root: one UTF-8 JSON array. Every element must be an object. File order is
-  retained; an empty array catalogs successfully but cannot supply selections.
+  retained. An empty array catalogs successfully but cannot supply selections.
 - Selectable: `type: "message"` with no subtype, or exactly `me_message`,
   `bot_message`, or `file_share`. `text` must be a string (empty is allowed).
   `ts` and optional `thread_ts` must be strings with 1–20 decimal second digits,
@@ -89,8 +89,8 @@ archive replay or export-completeness implementation.
 
 Reactions, attachments, files, text, recorded IDs and all other fields remain
 quoted evidence. `raw_message` is a JSON string containing the exact original
-object slice, including key order, spacing, escape spelling and line endings;
-decode that string to recover it. Selected recorded metadata is also shown as
+object slice, including key order, spacing, escape spelling and line endings.
+Decode that string to recover it. Selected recorded metadata is also shown as
 decoded JSON for reading. The digest binds the whole file including its array
 delimiters and surrounding whitespace. No rich-text blocks, links or images are
 rendered or fetched. Reaction counts/users are not approval or a voter roster.
@@ -109,7 +109,7 @@ notes, is capped at 8 MiB. Each ordinal must be mathematically an exact integer
 in 1–1000. Original numeric tokens are checked before Int decoding, so fractional
 numbers reject even when binary64 rounds them to integers. Exact integral forms
 such as `1.0`, `10e-1` and `0.01e2` are accepted as 1. Use the dedicated plan
-parser with the original JSON text; do not pre-convert numeric tokens through
+parser with the original JSON text. Do not pre-convert numeric tokens through
 floating point. Any extra JSON field named `ordinal` follows the same rule.
 Programmatic plans have the same selection/evidence
 bounds. Existing agenda authoring checks enforce participant IDs, item keys,
@@ -124,7 +124,7 @@ operation and this CLI does not provide transactional storage. Native CLIs read
 local files into memory before enforcing parser bounds, so this is bounded
 in-memory preparation, not a streaming untrusted-file service.
 The retained `review_export` command writes a failure diagnostic on stdout for
-stale input; it emits no Markdown handoff. Always check every command's exit
+stale input. It emits no Markdown handoff. Always check every command's exit
 status. The new `review_slack` modes report failures on stderr only.
 
 HTML includes the whole source file, including unselected and archival records,

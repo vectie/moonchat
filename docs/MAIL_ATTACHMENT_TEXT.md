@@ -46,11 +46,11 @@ Copy the exact catalog source digest into a selection file:
 ```
 
 Use your existing agenda with a source reference, revision, curator and named
-human reviewer. `examples/review-eml/agenda.json` shows its shape; replace the
+human reviewer. `examples/review-eml/agenda.json` shows its shape. Replace the
 fixture identities and original-source reference appropriately. For MBOX use
 `moonchat.mbox-review.v3`, `mailbox_digest`, and `messages` instead of `selection`,
 adding the exact message `ordinal` to each selection. V3 requires exactly one
-attachment per selected message; it never accepts a `body` field. Use the
+attachment per selected message. It never accepts a `body` field. Use the
 unchanged v2 workflow for an inline body.
 
 ## Review several attachments together
@@ -83,7 +83,7 @@ For EML, replace the v3 `selection` object with a `selections` array:
 
 Use locators actually present in your catalog. For MBOX use
 `moonchat.mbox-review.v4`, `mailbox_digest`, and `messages` instead of
-`selections`; add `ordinal` to every selection. Repeating an ordinal is allowed
+`selections`. Add `ordinal` to every selection. Repeating an ordinal is allowed
 only when selecting different attachment MIME locators. V1–v3 retain their
 original distinct-message behavior. V4 accepts 1–100 selections, distinct item
 keys (also distinct from existing agenda items), and distinct message/attachment
@@ -96,7 +96,7 @@ moon run cmd/review_eml -- preview agenda.json original.eml selection.json --com
 moon run cmd/review_mbox -- bundle agenda.json original.mbox selection.json --composer /absolute/path/to/review_compose.exe
 ```
 
-Both companions support `agenda`, `bundle`, and `preview`; every route validates
+Both companions support `agenda`, `bundle`, and `preview`. Every route validates
 through the actual native composer before emitting stdout. Only redirect output
 to fresh paths: shell redirection may otherwise truncate an input. Catalog
 `--html-text` and `--attachment-text` are mutually exclusive.
@@ -104,13 +104,13 @@ to fresh paths: shell redirection may otherwise truncate an input. Catalog
 ## Meaning and limits
 
 Selected text carries `moonchat.plain-text-attachment.v1` and an explicit
-`attachment_choice`; `body_available` remains false for attachment evidence.
+`attachment_choice`. `body_available` remains false for attachment evidence.
 Unselected body and attachment text is removed from imported evidence, with
 omissions retained. Original source digest, message byte span/digest, MIME tree
 locator and supplied headers remain visible. Keep the exact original beside the
 bundle: decoded text and filename are not substitutes for original bytes.
 
-The native agenda keeps `source_digest_constraint`; both the companion and
+The native agenda keeps `source_digest_constraint`. Both the companion and
 native composer reject changed source bytes. A sender's approval words, script
 text or filename supplies no authority. Text is quoted without executing it,
 extracting files, following URLs or loading resources. Required human decisions
@@ -118,7 +118,7 @@ remain pending until the separate decision workflow.
 
 Existing bounds apply: 4 MiB input, 500 MBOX messages, 2000 MIME nodes, depth 16,
 8 MiB aggregate decoded text and 8 MiB imported evidence. Supported charsets are
-ASCII, UTF-8, ISO-8859-1 and Windows-1252; transfer encodings are 7bit, 8bit,
+ASCII, UTF-8, ISO-8859-1 and Windows-1252. Transfer encodings are 7bit, 8bit,
 strict base64 and quoted-printable. Malformed supported attachments fail the
 entire opt-in catalog, even when another attachment would be selected. There is
 no silent truncation or fallback interpretation. This remains a bounded saved

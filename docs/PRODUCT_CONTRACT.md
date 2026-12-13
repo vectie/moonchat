@@ -1,7 +1,7 @@
 # MoonChat product contract
 
 Class: library/functionality
-Maturity: native v1 capability; consumer wiring remains product-owned
+Maturity: native v1 capability. Consumer wiring remains product-owned
 Last reviewed: 2026-07-31
 
 ## Outcome
@@ -51,7 +51,7 @@ qualified there.
 - Protocol: `moonflow.adapter.v2`
 
 The adapter claim ceiling is `accepted-knowledge`, but that is a ceiling rather
-than a default. Missing/deferred decisions remain `pending_review`; a rejection
+than a default. Missing/deferred decisions remain `pending_review`. A rejection
 remains research evidence. Only complete approvals from the named human
 reviewers produce an accepted record.
 
@@ -78,8 +78,8 @@ The [authoring guide](../review/README.mbt.md) contains an executable example,
 source/authority boundaries and the delivered local-workspace build workflow.
 The authoring API leaves every existing wire contract and schema version intact.
 The static schema's base-conversation constant follows the pinned MoonLib
-runtime (`moonsuite-conversation.v2`). This corrects the obsolete v1 constant;
-it does not change MoonChat's bundle, record, operation or schema version.
+runtime (`moonsuite-conversation.v2`). This corrects the obsolete v1 constant.
+It does not change MoonChat's bundle, record, operation or schema version.
 The structural decoder remains unchanged. A legacy v1 binding can still be
 decoded as data, but validation and authoritative projection require the current
 MoonLib binding, as they already did before the authoring API was added.
@@ -100,7 +100,7 @@ scripts/fresh-suite-product-home-smoke.sh
 MoonChat is now a callable contract pack, not a standalone application.
 Promotion to a user-facing application is still unjustified. A future UI would
 require a distinct user journey that cannot be cleanly projected by an
-existing host; repository existence alone is not a reason to create one.
+existing host. Repository existence alone is not a reason to create one.
 
 ## Explicit decision completion
 
@@ -108,7 +108,7 @@ The [decision-form workflow](REVIEW_DECISIONS.md) prepares source-bound blank
 choices with retained objections and validates local unverified submissions.
 The host-only application API requires an independently verified reviewer
 identity and preserves other decisions. The CLI cannot create qualifying
-receipts; authentication, storage and receipt return remain host responsibilities.
+receipts. Authentication, storage and receipt return remain host responsibilities.
 
 ## Local transcript evidence intake
 
@@ -122,8 +122,8 @@ claims or reviewer receipts. The consuming host still owns identity and acceptan
 The [review-linked text editing workflow](REVIEW_TEXT_EDITS.md) turns explicit
 exact-quote replacements into candidate UTF-8 content and a pending linked
 revision. It retains all discussion and named requests without declaring any
-objection resolved. The original review and receipts remain historical evidence;
-the producer still owns storage, authenticated decisions and receipt delivery.
+objection resolved. The original review and receipts remain historical evidence.
+The producer still owns storage, authenticated decisions and receipt delivery.
 
 ## Local patch review intake
 

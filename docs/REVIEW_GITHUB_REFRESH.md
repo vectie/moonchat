@@ -4,7 +4,7 @@ Use `review_github refresh-*` when you have edited an imported agenda and a
 later local GitHub review-comment export contains follow-up replies or changed
 comments. It reconstructs the original imported items from the retained import
 plan and snapshot, then merges their newer versions with the current agenda.
-Independent local edits survive; overlapping changes are shown for inspection.
+Independent local edits survive. Overlapping changes are shown for inspection.
 No network, GitHub account or model provider is used.
 
 ## Try the synthetic journey
@@ -25,19 +25,19 @@ order. Every existing reply stays visible, including an apparent approval in
 ordinary comment text. The exported bundle remains pending with zero receipts.
 `review_packet refreshed-review.json "$E/source.md" > packet.html` produces the
 existing complete offline reading packet. Checked-in outputs are actual CLI
-results; all people, comments and review content are synthetic.
+results. All people, comments and review content are synthetic.
 
 Commands read explicit local files and write stdout only. Always redirect to a
 fresh path, never an input file: the shell truncates output before reading begins.
-`refresh-report` returns 0 for a valid comparison even when conflicts exist;
-inspect `conflicts` and nullable `merged_agenda`. Other refresh modes refuse a
+`refresh-report` returns 0 for a valid comparison even when conflicts exist.
+Inspect `conflicts` and nullable `merged_agenda`. Other refresh modes refuse a
 conflict with exit 1, stderr diagnostics and no stdout. Invalid inputs also exit
 1 with no result. References in imported content are inert, never fetched.
 
 ## Retain and update the recipe
 
 1. Keep the exact original comment export and the import plan used to create the
-   agenda. The plan must be the actual original recipe; MoonChat cannot infer
+   agenda. The plan must be the actual original recipe. MoonChat cannot infer
    one from a manually rewritten body or authenticate its historical use.
 2. Save the later flat REST comment array separately. Use the existing `catalog`
    command to get its exact digest. Its `pull_request_url` must match the old
@@ -79,7 +79,7 @@ scope/participant metadata pass through unchanged.
 - Body text and evidence-reference arrays are atomic. No textual or semantic
   merging is attempted. Snapshot reference/digest text is part of an imported
   body, so a provenance-only change can still conflict with a local body edit.
-- A local item deletion survives an unchanged imported item; deletion versus
+- A local item deletion survives an unchanged imported item. Deletion versus
   an updated imported item conflicts. Removing earlier selected comments from
   the new export is an input error, never an automatic agenda deletion.
 - Local item order is retained. Original thread selections cannot be reordered
@@ -87,12 +87,12 @@ scope/participant metadata pass through unchanged.
 - Every conflicting field reports its item key and full `base`, `left`, `right`
   values. No partial agenda is returned. `added_comment_ids` and
   `changed_comment_ids` refer only to selected threads, in deterministic thread
-  order. Changes cover parsed body, author and retained context metadata;
-  ignored GitHub API fields are not reported as comment changes.
+  order. Changes cover parsed body, author and retained context metadata.
+  Ignored GitHub API fields are not reported as comment changes.
 
 For a conflict, inspect all three values. In a copy of the current agenda, choose
 exactly the base or right value for conflicting fields and retry to accept the
-refreshed version; make any additional combined wording edit to the resulting
+refreshed version. Make any additional combined wording edit to the resulting
 agenda afterwards. Alternatively keep your local agenda unchanged and do not
 refresh it. `conflicting-agenda.json` and `conflict-report.json` demonstrate a
 local body edit that cannot be silently overwritten.
@@ -101,14 +101,14 @@ The common three-way item merge is shared with spreadsheet reconciliation.
 There is no new receipt, journal, decision, approval, receiver-acceptance or wire
 bundle contract. A quoted approval is discussion only. For an already received
 or decided review, retain its bundle/receipts and use revision compilation for
-the next pending version rather than treating `refresh-bundle` as supersession.
+the next pending version instead of treating `refresh-bundle` as supersession.
 
 ## API and scope
 
 `refresh_github_review_comments(current, previous_plan, previous_export,
 next_plan, next_export, source_bytes)` returns `GitHubReviewRefresh` with source
 and snapshot bindings, comment changes, conflicts and an optional merged agenda.
-Inputs are fully validated and not mutated; returned mutable arrays are detached.
+Inputs are fully validated and not mutated. Returned mutable arrays are detached.
 The report uses `ReviewSheetConflict`'s existing field shape. The importer's
 1 MiB/1000-comment and 100-selected-thread limits still apply to each snapshot.
 Files and outputs are held in memory. Native focused tests and CLI examples do
