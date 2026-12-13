@@ -28,7 +28,7 @@ human-review claim from someone typing a participant name.
 
 ## Offline named-choice editor
 
-The local Python producer now consumes an **exact blank native prepare form**
+The local MoonBit producer now consumes an **exact blank native prepare form**
 and opens an interactive choice-entry page. This is separate from the existing
 DOCX agenda authoring workflow: it fills outstanding review decisions rather
 than creating agenda items or copying earlier receipts.
@@ -39,7 +39,7 @@ From the repository root, using a trusted already-built native executable:
 DECIDER=/absolute/path/to/review_decide.exe
 "$DECIDER" prepare examples/review-agenda/review.json \
   examples/review-agenda/source.md ops > /new/path/prepared.json
-python3 -B tools/review_decisions/review_decision_editor.py \
+moon run cmd/review_decision_editor -- \
   /new/path/prepared.json examples/review-agenda/review.json \
   examples/review-agenda/source.md --decider "$DECIDER" \
   --output /new/path/decision-editor.html
@@ -138,12 +138,7 @@ historical bundle data; their IDs cannot be reused for newly entered choices.
   DOM controller harness does not qualify browser layout, file-download/CSP
   enforcement, keyboard/screen-reader use or a real authenticated human journey.
 
-Focused source tests require `MOONCHAT_REVIEW_DECIDER` pointing to a trusted
-native executable and Python 3 plus Node.js. Run the Python test module in
-`tools/review_decisions/`; the emitted-controller test accepts an actual generated
-HTML path, the native executable, bundle path, source path and an existing
-output directory. The bounded batch runner verifies the retained runtime and
-source/dependency closure before and after those tests without rebuilding.
+Run the [native intake checks](REVIEW_INTAKE.md) to test the emitted page against a real native decider and the MoonBit DOM harness.
 
 ## Host integration and authority
 
@@ -183,8 +178,7 @@ This feature does not implement a receipt supersession protocol.
 Run `scripts/verify-decision-form.sh` from any directory. It uses the pinned
 process environment, frozen local dependencies, external target directory and
 shared native build lock. Set `MOON_ENVIRONMENT`, `WORKER_ROOT`, and
-`DECISION_TARGET_DIR` for another prepared workspace. Exact required dependencies
-are async 0.20.2, x 0.4.50 and moonlib 0.1.19; the script never installs them.
+`DECISION_TARGET_DIR` for another prepared workspace. The exact project dependencies are listed in `moon.mod`.
 
 Black-box MoonBit tests exercise agenda → form → host application → portable
 readback → existing record/journal projection for all three outcomes, partial

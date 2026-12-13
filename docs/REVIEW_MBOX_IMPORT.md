@@ -8,14 +8,14 @@ For explicit HTML-only or alternative-body selection, see
 The original mailbox is the reviewed artifact; the full byte digest and stable
 message ordinal identify every selected message within that exact snapshot.
 
-Use Python 3.9+ and an existing trusted native `review_compose` executable. No
+Use MoonBit and an existing trusted native `review_compose` executable. No
 package, mailbox account, server or provider is required. From this repository:
 
 ```sh
-python3 -B scripts/review_mbox.py catalog examples/review-mbox/thread.mbox
-python3 -B scripts/review_mbox.py preview examples/review-mbox/agenda.json examples/review-mbox/thread.mbox examples/review-mbox/selections.json --composer /absolute/path/to/review_compose
-python3 -B scripts/review_mbox.py agenda examples/review-mbox/agenda.json examples/review-mbox/thread.mbox examples/review-mbox/selections.json --composer /absolute/path/to/review_compose > imported-agenda.json
-python3 -B scripts/review_mbox.py bundle examples/review-mbox/agenda.json examples/review-mbox/thread.mbox examples/review-mbox/selections.json --composer /absolute/path/to/review_compose > pending-review.json
+moon run cmd/review_mbox -- catalog examples/review-mbox/thread.mbox
+moon run cmd/review_mbox -- preview examples/review-mbox/agenda.json examples/review-mbox/thread.mbox examples/review-mbox/selections.json --composer /absolute/path/to/review_compose
+moon run cmd/review_mbox -- agenda examples/review-mbox/agenda.json examples/review-mbox/thread.mbox examples/review-mbox/selections.json --composer /absolute/path/to/review_compose > imported-agenda.json
+moon run cmd/review_mbox -- bundle examples/review-mbox/agenda.json examples/review-mbox/thread.mbox examples/review-mbox/selections.json --composer /absolute/path/to/review_compose > pending-review.json
 ```
 
 Check exit status and redirect only to new files. Shell redirection can truncate
@@ -80,7 +80,7 @@ This bounded reader accepts an mboxo-style Unix From-envelope layout:
   For one standalone RFC822 EML file, use the separate [EML intake](REVIEW_EML_IMPORT.md);
   mailbox framing rules do not apply to that workflow.
 - From, To, Cc, Subject, Date, Message-ID, In-Reply-To and References values are
-  recorded in header order, including duplicates. `raw_value` is the Python mail
+  recorded in header order, including duplicates. `raw_value` is the native mail
   parser's retained header spelling; `decoded_value` is its readable decoding,
   not a claim of exact header-token bytes. The original mailbox remains exact.
 - Inline text/plain supports 7bit, 8bit, strict base64 and strict quoted-printable
@@ -112,10 +112,7 @@ does not authorize sending it to anyone.
 
 ## Focused checks
 
-`python3 -B scripts/test_review_mbox.py` runs local parser/CLI tests. Four native
-consumer tests require `MOONCHAT_REVIEW_COMPOSER` after verifying the executable
-and its exact source/dependency inputs; the delivery's `run-focused.sh` performs
-that verification and runs all tests. Native tests consume real mailbox-authored
+Follow [the native intake checks](REVIEW_INTAKE.md). Native tests consume real mailbox-authored
 agendas, prove exact source digest and zero decision receipts, retain existing
 items, and reject wrong source binding, invalid references and missing decisions.
 

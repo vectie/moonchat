@@ -1,0 +1,20 @@
+{
+  "format": "moonchat.eml-review.v2",
+  "source_digest": "sha256:f64a7554115791d3b66062835c3abf82caf497d3c31378f68730136bf909e912",
+  "selection": {
+    "key": "email-rollback",
+    "kind": "objection",
+    "author": "curator",
+    "note": "Please assess the recorded rollback concern independently.",
+    "decisions": [
+      {
+        "reviewer": "ops",
+        "prompt": "Is rollback ownership clear enough for the pilot?"
+      }
+    ],
+    "body": {
+      "part": "1",
+      "mode": "html-text"
+    }
+  }
+}

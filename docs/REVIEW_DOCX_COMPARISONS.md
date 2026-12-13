@@ -6,11 +6,11 @@ The existing DOCX intake CLI now produces either a structured comparison or an
 inert, readable HTML packet. No Word application, native composer, installed
 package, browser automation or network access is needed for this step.
 
-From the repository root, with Python 3.10+:
+Run the following from the repository root with MoonBit.
 
 ```sh
-python -B tools/review_docx/review_docx.py compare examples/review-docx-comparison/before.docx examples/review-docx-comparison/after.docx > changes.json
-python -B tools/review_docx/review_docx.py compare-packet examples/review-docx-comparison/before.docx examples/review-docx-comparison/after.docx > changes.html
+moon run --target native cmd/review_docx -- compare examples/review-docx-comparison/before.docx examples/review-docx-comparison/after.docx > changes.json
+moon run --target native cmd/review_docx -- compare-packet examples/review-docx-comparison/before.docx examples/review-docx-comparison/after.docx > changes.html
 ```
 
 Open `changes.html` in your browser. The retained synthetic example changes the
@@ -88,15 +88,15 @@ output path: your shell truncates a redirection target before this tool runs.
 The tool reads snapshots once; it never writes source files or follows links.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python -B -m unittest discover -s tools/review_docx -p 'test_*.py' -v
+moon test --target native tools/intake
 ```
 
-The 12 new comparison checks exercise actual CLI JSON/HTML runs, old/new
+The comparison vectors exercise actual CLI JSON/HTML runs, old/new
 identities, revised passage and comment content, removed dissent, archive-only
 saves, metadata edits, ID renames, common-comment reordering, late long-passage
 edits, point/empty anchors, escaping/navigation, deterministic bounds, failed
 input preservation and continuation into the existing import-candidate function.
-Together with 38 previous importer/packet checks, 50 Python tests pass.
+The [intake verifier](REVIEW_INTAKE.md) also compares both retained output files.
 Native composer compilation/execution, actual browser/Word rendering,
 accessibility devices, named-human decisions and receiving-product acceptance
 are not qualified here. R50 remains the last fully verified cumulative baseline;

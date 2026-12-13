@@ -1,0 +1,57 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// The native tools embed only compiler output. Browser controllers and DOM
+/// test harnesses have MoonBit sources in the independent JS-target module.
+async fn main {
+  let (build, check) = match @env.args() {
+    [_] => ("_build", false)
+    [_, "--check"] => ("_build", true)
+    [_, "--target-dir", path] => (path, false)
+    [_, "--target-dir", path, "--check"] => (path, true)
+    _ =>
+      fail(
+        "usage: build-review-web.mbtx [--target-dir ABSOLUTE_PATH] [--check]",
+      )
+  }
+  let module_dir = "tools/review_web"
+  let dir = if build.has_prefix("/") { build } else { module_dir + "/" + build }
+  let commands = ["app", "decisions", "author"]
+  @shell.Cmd(
+    "moon",
+    [
+      "-C", module_dir, "build", "--release", "--target", "js", "--deny-warn", "--target-dir",
+      build, ..commands,
+    ],
+  ).run()
+  for cmd in commands {
+    let path = dir + "/js/release/build/" + cmd + "/" + cmd + ".js"
+    let destination = "tools/pages/" + cmd + ".generated.js"
+    let source = "// Generated from tools/review_web/" +
+      cmd +
+      " by scripts/build-review-web.mbtx\n" +
+      @fs.read_file(path).text()
+    guard !source.to_lower().contains("</script") &&
+      source.length() > 1000 &&
+      (
+        cmd == "app" ||
+        source.split("\"__MOONCHAT_REVIEW_DATA__\"").count() == 2
+      ) else {
+      fail("Invalid compiled controller " + cmd)
+    }
+    if check {
+      assert_true(
+        @fs.read_file(destination).text() == source,
+        msg="stale " + destination,
+      )
+    } else {
+      @fs.write_file(destination, source)
+    }
+  }
+}

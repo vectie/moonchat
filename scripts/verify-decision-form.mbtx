@@ -1,0 +1,87 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Exercise the real pending-decision reader without delivering receipts.
+async fn main {
+  guard @env.args()[:] is [_, exe, root] else {
+    fail("Expected review_decide executable and project root")
+  }
+  let base = root + "/examples/review-agenda/"
+  let bundle = base + "review.json"
+  let source = base + "source.md"
+  let before = [@fs.read_file(bundle).binary(), @fs.read_file(source).binary()]
+  let work = @fs.tmpdir(prefix="moonchat-decision-")
+  defer @fs.rmdir(work, recursive=true)
+  async fn run(args : Array[String], pass : Bool) -> String {
+    let (status, out, err) = @process.collect_output(exe, args)
+    assert_eq(status == 0, pass, msg=err.text())
+    out.text()
+  }
+  let form = @json.parse(run(["prepare", bundle, source, "ops"], true))
+  guard form is Object(fields) &&
+    fields.get("choices") is Some(Array(choices)) &&
+    fields.get("entries") is Some(Array(entries)) &&
+    !choices.is_empty() else {
+    fail("Expected prepared decisions")
+  }
+  assert_true(
+    entries.any(entry => {
+      entry is Object(o) && o.get("entry_kind") == Some("objection")
+    }),
+  )
+  assert_true(choices.all(c => c is Object(o) && o.get("outcome") == Some("")))
+  let path = work + "/form.json"
+  @fs.write_file(path, form.stringify())
+  let args = ["preview", path, bundle, source]
+  ignore(run(args, false))
+  for outcome in ["approve", "reject", "defer"] {
+    for c in choices {
+      guard c is Object(o) && o.get("decision_id") is Some(String(id)) else {
+        fail("Expected decision ID")
+      }
+      o["outcome"] = Json::string(outcome)
+      o["rationale"] = "Fixture human choice. Keep dissent visible."
+      o["receipt_id"] = Json::string("choice-" + id)
+      o["decided_at"] = "2026-10-12T12:00:00Z"
+    }
+    @fs.write_file(path, form.stringify())
+    let preview = run(args, true)
+    for
+      phrase in [
+        "UNVERIFIED DECISION SUBMISSION", "not a review receipt", outcome,
+      ] {
+      assert_true(preview.contains(phrase))
+    }
+    for entry in entries {
+      guard entry is Object(o) && o.get("body") is Some(String(body)) else {
+        fail("Expected entry body")
+      }
+      assert_true(preview.contains(body))
+    }
+    assert_false(preview.contains("accepted-knowledge"))
+    assert_eq(run(args, true), preview)
+  }
+  ignore(run(["apply", path, bundle, source], false))
+  ignore(run(["prepare", bundle, source, "assistant"], false))
+  @fs.write_file(work + "/changed.md", "replacement bytes")
+  ignore(run(["preview", path, bundle, work + "/changed.md"], false))
+  @fs.write_file(work + "/changed.json", @fs.read_file(bundle).text() + " ")
+  ignore(run(["preview", path, work + "/changed.json", source], false))
+  fields["entries"] = []
+  @fs.write_file(path, form.stringify())
+  ignore(run(args, false))
+  assert_eq(before, [
+    @fs.read_file(bundle).binary(),
+    @fs.read_file(source).binary(),
+  ])
+  println(
+    "Verified prepare, three outcomes, repeated preview, denial of apply, stale input and hidden dissent refusal, and unmodified inputs.",
+  )
+}

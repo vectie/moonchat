@@ -8,12 +8,12 @@ intended appearance. No URL, image, stylesheet or embedded document is loaded.
 
 ## Inspect, choose, compose
 
-From this repository, using Python 3.9+ and an existing trusted native composer:
+From this repository, using MoonBit and an existing trusted native composer:
 
 ```sh
-python3 -B scripts/review_eml.py catalog original.eml --html-text
-python3 -B scripts/review_mbox.py catalog original.mbox --html-text
-python3 -B scripts/review_mbox.py search original.mbox rollback --field body --body-mode html-text
+moon run cmd/review_eml -- catalog original.eml --html-text
+moon run cmd/review_mbox -- catalog original.mbox --html-text
+moon run cmd/review_mbox -- search original.mbox rollback --field body --body-mode html-text
 ```
 
 Inspect each part's locator, decoded text, charset, transfer encoding,
@@ -47,8 +47,8 @@ leaf. Missing choices, wrong content types, attachments, nested messages,
 unsupported media, nonexistent locators and stale digests fail.
 
 ```sh
-python3 -B scripts/review_eml.py preview agenda.json original.eml selection.json --composer /absolute/path/to/review_compose.exe
-python3 -B scripts/review_mbox.py bundle agenda.json original.mbox selection.json --composer /absolute/path/to/review_compose.exe
+moon run cmd/review_eml -- preview agenda.json original.eml selection.json --composer /absolute/path/to/review_compose.exe
+moon run cmd/review_mbox -- bundle agenda.json original.mbox selection.json --composer /absolute/path/to/review_compose.exe
 ```
 
 Both tools also support `agenda`, `bundle` and `preview`. Each route invokes the
@@ -87,7 +87,7 @@ human decision requests remain pending until the separate decision workflow.
 
 ## Deliberately narrow HTML profile
 
-The Python standard-library HTMLParser tokenizes locally; there is no browser,
+The bounded MoonBit parser reads static content locally. It uses no browser,
 JavaScript, CSS engine, resource resolution, networking or rendering. Tags must
 be explicitly closed and well nested. Optional end-tag recovery, unknown visible
 elements, duplicate attributes, non-void self-closing elements, processing
@@ -119,12 +119,10 @@ decoded; nested message bodies and application/xhtml+xml are not selectable.
 
 ## Focused checks
 
-Run `python3 -B scripts/test_review_mail_html.py`. Its required real-consumer tests
-fail rather than skip if their environment or pins are missing. Set:
+Follow [the retained intake checks](REVIEW_INTAKE.md) with these environment variables.
 
 - `MOONCHAT_REVIEW_COMPOSER`: absolute trusted retained executable path
 - `MOONCHAT_COMPOSER_INPUTS`: the retained source-input SHA-256 receipt
-- `MOONCHAT_HTML_EVIDENCE`: a fresh output directory for small real CLI journeys
 
 The tests verify executable SHA-256
 `60a1da93f31b568d43f18fb7eac831af4486f72b37c061ba46ecec1184c4520a`,

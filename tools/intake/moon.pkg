@@ -1,0 +1,30 @@
+import {
+  "moonbitlang/core/archive/zip",
+  "moonbitlang/core/encoding/utf16",
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "moonbitlang/async/http",
+  "moonbitlang/async/socket",
+  "vectie/moonchat/tools/pages",
+  "moonbitlang/async/process",
+  "moonbitlang/async/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x/crypto",
+  "moonbitlang/x/codec/base64",
+}
+
+supported_targets = "native"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/archive/zip" ],
+  "pre-build": [
+    {
+      "input": "text-tables.json",
+      "output": "tables.generated.mbt",
+      "command": "moon tool embed --text --name tables --input $input --output $output",
+    },
+  ],
+)

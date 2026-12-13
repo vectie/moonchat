@@ -1,0 +1,40 @@
+{
+  "format": "moonchat.mbox-review.v4",
+  "mailbox_digest": "sha256:22847c9cfe54bf23b1260c9e17d175ccb8a83d8bd6c8bdbc0126dd5e58d79740",
+  "messages": [
+    {
+      "ordinal": 1,
+      "key": "second-attachment",
+      "kind": "question",
+      "author": "curator",
+      "note": "Review the other attachment independently.",
+      "decisions": [
+        {
+          "reviewer": "ops",
+          "prompt": "Is this second attachment useful?"
+        }
+      ],
+      "attachment": {
+        "part": "1.3",
+        "mode": "plain-text-attachment"
+      }
+    },
+    {
+      "ordinal": 1,
+      "key": "email-rollback",
+      "kind": "objection",
+      "author": "curator",
+      "note": "Please assess the recorded rollback concern independently.",
+      "decisions": [
+        {
+          "reviewer": "ops",
+          "prompt": "Is rollback ownership clear enough for the pilot?"
+        }
+      ],
+      "attachment": {
+        "part": "1.2",
+        "mode": "plain-text-attachment"
+      }
+    }
+  ]
+}

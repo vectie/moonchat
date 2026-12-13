@@ -4,8 +4,8 @@ Start with an explicit local message identity. Use `catalog` or `search` to find
 the original Message-ID and exact snapshot digest, then:
 
 ```sh
-python3 -B scripts/review_mbox.py thread thread.mbox --message-id '<reply@example.invalid>' --mailbox-digest sha256:YOUR_SNAPSHOT_DIGEST
-python3 -B scripts/review_mbox.py thread thread.mbox --ordinal 2 --mailbox-digest sha256:YOUR_SNAPSHOT_DIGEST
+moon run cmd/review_mbox -- thread thread.mbox --message-id '<reply@example.invalid>' --mailbox-digest sha256:YOUR_SNAPSHOT_DIGEST
+moon run cmd/review_mbox -- thread thread.mbox --ordinal 2 --mailbox-digest sha256:YOUR_SNAPSHOT_DIGEST
 ```
 
 Supply exactly one selector. A Message-ID must identify one usable message;
@@ -56,17 +56,13 @@ requests as shown in `examples/review-mbox/selections.json`. Discovery does not
 make these choices. Then use the unchanged native composer:
 
 ```sh
-python3 -B scripts/review_mbox.py agenda agenda.json thread.mbox selections.json --composer /absolute/trusted/review_compose
-python3 -B scripts/review_mbox.py bundle agenda.json thread.mbox selections.json --composer /absolute/trusted/review_compose
-python3 -B scripts/review_mbox.py preview agenda.json thread.mbox selections.json --composer /absolute/trusted/review_compose
+moon run cmd/review_mbox -- agenda agenda.json thread.mbox selections.json --composer /absolute/trusted/review_compose
+moon run cmd/review_mbox -- bundle agenda.json thread.mbox selections.json --composer /absolute/trusted/review_compose
+moon run cmd/review_mbox -- preview agenda.json thread.mbox selections.json --composer /absolute/trusted/review_compose
 ```
 
 Email claims such as “I approve” remain quoted evidence. No sender identity,
 reviewer decision, execution or recipient acceptance is inferred. Host UI,
 authenticated decisions, delivery and full-release gates remain unqualified.
 
-Tests: `python3 -B -m unittest discover -s scripts -p 'test_review_mbox_thread.py' -v`.
-Set `MOONCHAT_REVIEW_COMPOSER` to a verified unchanged native executable to
-include the actual composer consumer test; otherwise that test is explicitly
-skipped. Set `MOONCHAT_THREAD_EVIDENCE` to a fresh directory to retain fixtures
-and outputs. The native test uses no composer mock.
+See [native intake tests](REVIEW_INTAKE.md) for parser and composer verification.

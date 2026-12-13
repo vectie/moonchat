@@ -15,10 +15,10 @@ Native MoonChat still validates the final agenda and creates any pending bundle.
 
 ## Run the retained example
 
-From the repository root with Python 3.10+, without installed packages:
+Run the following from the repository root with MoonBit.
 
 ```sh
-python -B tools/review_docx/review_docx.py replan-draft examples/review-docx-replan/agenda.json examples/review-docx-comparison/before.docx examples/review-docx-comparison/after.docx examples/review-docx/selections.json > transition-draft.json
+moon run --target native cmd/review_docx -- replan-draft examples/review-docx-replan/agenda.json examples/review-docx-comparison/before.docx examples/review-docx-comparison/after.docx examples/review-docx/selections.json > transition-draft.json
 ```
 
 Open the [revision comparison](REVIEW_DOCX_COMPARISONS.md) to read both sources and
@@ -44,8 +44,8 @@ Word ID `2` to `23`, and drops the automated comment from the proposed agenda.
 The automated comment remains visible in the later source-reading packet.
 
 ```sh
-python -B tools/review_docx/review_docx.py replan examples/review-docx-replan/agenda.json examples/review-docx-comparison/before.docx examples/review-docx-comparison/after.docx examples/review-docx/selections.json examples/review-docx-replan/choices.json > new-selections.json
-python -B tools/review_docx/review_docx.py plan-packet examples/review-docx-replan/agenda.json examples/review-docx-comparison/after.docx new-selections.json > new-planning.html
+moon run --target native cmd/review_docx -- replan examples/review-docx-replan/agenda.json examples/review-docx-comparison/before.docx examples/review-docx-comparison/after.docx examples/review-docx/selections.json examples/review-docx-replan/choices.json > new-selections.json
+moon run --target native cmd/review_docx -- plan-packet examples/review-docx-replan/agenda.json examples/review-docx-comparison/after.docx new-selections.json > new-planning.html
 ```
 
 The retained `draft.json`, `selections.json` and `planning.html` are actual CLI
@@ -54,7 +54,7 @@ later passages. The same resulting plan works with the existing `agenda`,
 `preview` and `bundle` modes when you explicitly supply a trusted native composer:
 
 ```sh
-python -B tools/review_docx/review_docx.py bundle examples/review-docx-replan/agenda.json examples/review-docx-comparison/after.docx new-selections.json --composer "$COMPOSER" > pending-review.json
+moon run --target native cmd/review_docx -- bundle examples/review-docx-replan/agenda.json examples/review-docx-comparison/after.docx new-selections.json --composer "$COMPOSER" > pending-review.json
 ```
 
 This last native step was not run for this delivery. Follow the existing
@@ -118,16 +118,13 @@ after successful checks. Failure exits 1 with stderr and empty stdout. Redirect 
 **new paths only** because the shell truncates its destination before reading inputs.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python -B -m unittest discover -s tools/review_docx -p 'test_*.py' -v
+moon test --target native tools/intake
 ```
 
-77 focused Python tests pass, including 12 new re-planning checks: actual CLI
+The [intake checks](REVIEW_INTAKE.md) cover native CLI
 creation, explicit changed/removed/unchanged dispositions, remapping, additions,
 ordering, snapshot changes, complete long-passage import, native-importer candidate
 construction, source packet continuation, deterministic retained examples and input
-preservation. The candidate function is real Python intake code; no native composer
-is invoked or mocked. Native MoonBit compilation/execution, browser or Word
-rendering, accessibility devices, human decisions, host receipt delivery and
-receiving-product acceptance remain unqualified. No dependency installation,
-network, browser or Moon command was used. R50 remains last fully verified
-cumulative; R51–55 remain separate.
+preservation. The tests use synthetic documents. Browser and Word rendering,
+accessibility devices, human decisions, host receipt delivery and
+receiving-product acceptance remain unqualified.

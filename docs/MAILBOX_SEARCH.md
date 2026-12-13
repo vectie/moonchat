@@ -1,6 +1,6 @@
 # Literal local mailbox discovery
 
-Run `python3 -B scripts/review_mbox.py search examples/review-mbox/thread.mbox rollback --field body --limit 1`.
+Run `moon run cmd/review_mbox -- search examples/review-mbox/thread.mbox rollback --field body --limit 1`.
 Subject search is the default; `--field header --header X-Project` searches a named top-level header, including repeated and custom headers. `--field body` searches decoded inline plain-text MIME parts. Queries are case-sensitive literal Unicode text, never regex. Attachments and nested email text remain opaque in these searches. `--field body --body-mode html-text` separately opts into bounded static HTML text as described in [MAIL_HTML_TEXT.md](MAIL_HTML_TEXT.md). MIME decoding and mailbox refusal rules match catalog intake.
 
 Each matching header or part produces one result for its first match. Results carry exact mailbox and envelope-inclusive message SHA-256 digests, ordinal, original half-open message byte span and MIME locator. Header index counts all retained top-level headers; header locators are `1`. Character positions and excerpts refer to decoded Unicode text, not raw byte offsets. Repeated Message-ID values never merge messages.
@@ -12,7 +12,7 @@ Input remains at most 4 MiB / 500 messages with existing MIME depth, part and de
 ## Discover attachment passages, then explicitly select them
 
 ```sh
-python3 -B scripts/review_mbox.py search original.mbox 'rollback owner' --field attachment --limit 20
+moon run cmd/review_mbox -- search original.mbox 'rollback owner' --field attachment --limit 20
 ```
 
 `--field attachment` is the explicit opt-in to the existing
@@ -50,9 +50,9 @@ filename. Multiple selected parts from one message become independent items in
 plan order. V4 does not accept the search result itself as a plan.
 
 ```sh
-python3 -B scripts/review_mbox.py agenda agenda.json original.mbox selection.json --composer /absolute/path/to/review_compose.exe
-python3 -B scripts/review_mbox.py preview agenda.json original.mbox selection.json --composer /absolute/path/to/review_compose.exe
-python3 -B scripts/review_mbox.py bundle agenda.json original.mbox selection.json --composer /absolute/path/to/review_compose.exe
+moon run cmd/review_mbox -- agenda agenda.json original.mbox selection.json --composer /absolute/path/to/review_compose.exe
+moon run cmd/review_mbox -- preview agenda.json original.mbox selection.json --composer /absolute/path/to/review_compose.exe
+moon run cmd/review_mbox -- bundle agenda.json original.mbox selection.json --composer /absolute/path/to/review_compose.exe
 ```
 
 Every composition uses the native composer, preserves the original digest

@@ -5,11 +5,11 @@ before choosing evidence for the review.
 
 Use the local CLI to turn recorded meeting cues into a source-bound pending
 MoonChat review. No transcription service, media playback, speaker authentication,
-model, network request, or approval is involved. This workflow requires Python 3
+model, network request, or approval is involved. This workflow requires MoonBit
 and the existing native `cmd/review_compose` executable.
 
 1. Retain the original UTF-8 `.vtt` file. List its one-based cue numbers:
-   `python3 scripts/review_vtt.py cues examples/review-vtt/meeting.vtt`
+   `moon run cmd/review_vtt -- cues examples/review-vtt/meeting.vtt`
 2. Copy `examples/review-vtt/selection.json`. Set review/conversation IDs, source
    reference and revision, explicit timestamp, participants, and review items.
    Each item names `cues`, a written question/proposal/objection, an author, and
@@ -17,10 +17,10 @@ and the existing native `cmd/review_compose` executable.
    participant or grant identity. Only selected cues are included; this is not a
    claim that all meeting dissent has been captured. Review the full cue listing.
 3. Prepare an editable ordinary agenda:
-   `python3 scripts/review_vtt.py agenda meeting.vtt selection.json > agenda.json`
+   `moon run cmd/review_vtt -- agenda meeting.vtt selection.json > agenda.json`
 4. Preview or compile directly through the existing composer:
-   `python3 scripts/review_vtt.py preview meeting.vtt selection.json --composer /absolute/path/review_compose.exe`
-   `python3 scripts/review_vtt.py bundle meeting.vtt selection.json --composer /absolute/path/review_compose.exe > pending-review.json`
+   `moon run cmd/review_vtt -- preview meeting.vtt selection.json --composer /absolute/path/review_compose.exe`
+   `moon run cmd/review_vtt -- bundle meeting.vtt selection.json --composer /absolute/path/review_compose.exe > pending-review.json`
 
 Do not redirect output over an input. Keep the exact VTT alongside the review at
 its declared source reference. Bundle creation uses an immutable in-memory-read
@@ -60,10 +60,7 @@ mkdir -p "$HOME" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STA
 export BUILD_ROOT=/absolute/external/moonchat-build
 export MOON_NATIVE_LOCK=/absolute/external/moon-native.lock
 flock "$MOON_NATIVE_LOCK" moon build cmd/review_compose --frozen --target native --strip -j 1 --target-dir "$BUILD_ROOT"
-export MOONCHAT_COMPOSER="$BUILD_ROOT/native/debug/build/cmd/review_compose/review_compose.exe"
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_review_vtt.py
+moon test --target native --target-dir "$BUILD_ROOT" tools/intake
 ```
 
-Use that executable with `--composer`. The batch replay runner separately verifies
-its retained compiler output; a fresh local build runs the same source tests via
-the final command above and does not need the batch's retained binary.
+Use that executable with `--composer`. See [native intake checks](REVIEW_INTAKE.md) for end-to-end verification.

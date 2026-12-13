@@ -8,8 +8,8 @@ This local workflow accepts one standalone RFC822 EML file, without Unix mailbox
 From the repository root:
 
 ```
-python3 -B scripts/review_eml.py catalog examples/review-eml/objection.eml
-python3 -B scripts/review_eml.py preview examples/review-eml/agenda.json examples/review-eml/objection.eml examples/review-eml/selection.json --composer /absolute/path/to/review_compose.exe
+moon run cmd/review_eml -- catalog examples/review-eml/objection.eml
+moon run cmd/review_eml -- preview examples/review-eml/agenda.json examples/review-eml/objection.eml examples/review-eml/selection.json --composer /absolute/path/to/review_compose.exe
 ```
 
 Use `agenda` or `bundle` in place of `preview` for editable input or portable pending review. All three invoke the real trusted native composer before printing output. Output is stdout only; redirect to a fresh path rather than overwriting inputs.

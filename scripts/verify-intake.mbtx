@@ -1,0 +1,508 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/http",
+  "moonbitlang/async@0.22.11/socket",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x@0.5.9/crypto",
+  "moonbitlang/x@0.5.9/codec/base64",
+}
+----
+
+///|
+struct Tools {
+  native_dir : String
+  web : String
+  out : String
+  composer : String
+}
+
+///|
+fn Tools::exe(self : Tools, name : String) -> String {
+  self.native_dir + "/review_" + name + "/review_" + name + ".exe"
+}
+
+///|
+fn Tools::script(self : Tools, name : String) -> String {
+  self.web + "/" + name + "_test/" + name + "_test.js"
+}
+
+///|
+fn input(key : String) -> String raise {
+  guard @env.get_env_var(key) is Some(s) && !s.is_blank() else {
+    fail("Retained qualification requires " + key)
+  }
+  s
+}
+
+///|
+async fn hash(path : String) -> String {
+  @crypto.bytes_to_hex_string(@crypto.sha256(@fs.read_file(path).binary()))
+}
+
+///|
+async fn pins(composer : String) -> Unit {
+  assert_eq(
+    hash(composer),
+    "60a1da93f31b568d43f18fb7eac831af4486f72b37c061ba46ecec1184c4520a",
+    msg="Retained composer identity differs",
+  )
+  let text = @fs.read_file(input("MOONCHAT_COMPOSER_INPUTS")).text().trim()
+  guard !text.is_empty() else { fail("Missing source pins") }
+  for line in text.split("\n") {
+    guard line.split_once("  ") is Some((expected, path)) &&
+      !path.has_prefix("/") &&
+      !path.split("/").any(p => p == "..") else {
+      fail("Malformed pin")
+    }
+    assert_eq(hash(path.to_owned()), expected.to_owned(), msg=path.to_owned())
+  }
+}
+
+///|
+async fn run(
+  exe : String,
+  args : Array[String],
+  reject~ : Bool = false,
+) -> String {
+  let (status, out, err) = @async.with_timeout(60000, () => {
+    @process.collect_output(exe, args)
+  })
+  assert_eq(status == 0, !reject, msg=err.text())
+  if reject {
+    assert_eq(out.text(), "")
+  }
+  out.text()
+}
+
+///|
+async fn save(path : String, data : String) -> Unit {
+  @fs.write_file(path, data, create_mode=CreateNew, permission=0o600)
+}
+
+///|
+async fn Tools::profiles(t : Tools) -> Unit {
+  for
+    name in [
+      "srt", "vtt", "eml", "mbox", "attachments.eml", "attachments.mbox", "html.eml",
+      "html.mbox",
+    ] {
+    let ext = name.split(".").to_array().last().unwrap().to_owned()
+    let special = ext != name
+    let base = "examples/review-" + ext
+    let file = if special {
+      "tools/intake/fixtures/" + name
+    } else {
+      base +
+      "/" +
+      (match ext {
+        "mbox" => "thread.mbox"
+        "eml" => "objection.eml"
+        _ => "meeting." + ext
+      })
+    }
+    let plan = if special {
+      file + ".json"
+    } else {
+      base +
+      "/" +
+      (if ext == "mbox" { "selections.json" } else { "selection.json" })
+    }
+    let before = hash(file)
+    let folder = if name.has_prefix("html.") {
+      t.out + "/html"
+    } else if name.has_prefix("attachments.") {
+      t.out + "/attachments"
+    } else {
+      t.out
+    }
+    let dest = folder + "/" + name
+    let exe = t.exe(ext)
+    let flags = if !special {
+      []
+    } else if name.has_prefix("html.") {
+      ["--html-text"]
+    } else {
+      ["--attachment-text"]
+    }
+    let cat = run(
+      exe,
+      [if ext == "vtt" { "cues" } else { "catalog" }, file, ..flags],
+    )
+    save(dest + ".catalog", cat)
+    let prefix = if ext == "vtt" {
+      []
+    } else if special {
+      ["examples/review-eml/agenda.json"]
+    } else {
+      [base + "/agenda.json"]
+    }
+    for op in ["agenda", "preview", "bundle"] {
+      let args = [op, ..prefix, file, plan, "--composer", t.composer]
+      let output = run(exe, args)
+      save(dest + "." + op, output)
+      if op == "bundle" {
+        assert_eq(run(exe, args), output)
+        guard @json.parse(output) is Object(o) &&
+          o.get("decision_receipts") == Some([]) &&
+          o.get("source_digest") == Some(Json::string("sha256:" + before)) else {
+          fail("Expected pending original-byte bundle")
+        }
+      }
+      if op == "preview" {
+        assert_true(output.contains("pending_review"))
+      }
+    }
+    if special || ext == "srt" {
+      let wrong = dest + ".changed"
+      @fs.write_file(
+        wrong,
+        @fs.read_file(file).text() + "\n",
+        create_mode=CreateNew,
+      )
+      ignore(run(t.composer, ["bundle", dest + ".agenda", wrong], reject=true))
+      ignore(
+        run(
+          exe,
+          ["bundle", ..prefix, wrong, plan, "--composer", t.composer],
+          reject=true,
+        ),
+      )
+    }
+    assert_eq(hash(file), before)
+    if name == "attachments.mbox" {
+      let result = run(exe, [
+        "search",
+        file,
+        "Rollback",
+        "--field",
+        "attachment",
+        "--mailbox-digest",
+        "sha256:" + before,
+      ])
+      assert_true(result.contains("plain-text-attachment"))
+      save(dest + ".search", result)
+    }
+    println("Verified " + name + " catalog, agenda, preview and pending bundle")
+  }
+}
+
+///|
+async fn Tools::decisions(t : Tools) -> Unit {
+  let bundle = "examples/review-agenda/review.json"
+  let source = "examples/review-agenda/source.md"
+  let form = t.out + "/form.json"
+  let page = t.out + "/page.html"
+  let decider = t.exe("decide")
+  let producer = t.exe("decision_editor")
+  let content = run(decider, ["prepare", bundle, source, "ops"])
+  save(form, content)
+  let args = [form, bundle, source, "--decider", decider, "--output", page]
+  ignore(run(producer, args))
+  let digest = hash(page)
+  ignore(run(producer, args, reject=true))
+  assert_eq(hash(page), digest)
+  let html = @fs.read_file(page).text()
+  for tag in ["style", "script"] {
+    guard html.split("<" + tag + ">").to_array() is [_, after] &&
+      after.split_once("</" + tag + ">") is Some((actual, _)) else {
+      fail("Expected one " + tag)
+    }
+    let hash = @base64.encode(
+      Bytes::from_array(@crypto.sha256(@utf8.encode(actual))),
+    )
+    assert_true(html.contains(tag + "-src 'sha256-" + hash + "'"))
+  }
+  for
+    bad in [
+      content.replace(old="{", new="{\"authenticated\":true,"),
+      content.replace(old="{", new="{\"x\":0,\"x\":1,"),
+      content.replace(old="\"outcome\": \"\"", new="\"outcome\": \"approve\""),
+    ] {
+    @fs.write_file(form, bad)
+    ignore(
+      run(
+        producer,
+        [form, bundle, source, "--decider", decider, "--output", page + ".bad"],
+        reject=true,
+      ),
+    )
+    assert_false(@fs.exists(page + ".bad"))
+  }
+  @fs.write_file(form, content)
+  let log = run("node", [
+    t.script("decisions"),
+    page,
+    decider,
+    bundle,
+    source,
+    t.out,
+  ])
+  assert_true(log.contains("PASS 27 emitted-controller scenarios"))
+  save(t.out + "/decision-dom.log", log)
+  println(
+    "Verified CSP hashes, immutable blank forms and 27 decision controller scenarios",
+  )
+}
+
+///|
+async fn Tools::workbench(t : Tools) -> Unit {
+  @async.with_task_group() <| group => {
+    let sessions = []
+    for i in 0..<3 {
+      let (reader, writer) = @process.read_from_process()
+      defer reader.close()
+      let child = @process.spawn(
+        group,
+        t.exe("mbox_workbench"),
+        [
+          "examples/review-mbox/agenda.json",
+          "tools/intake/fixtures/attachments.mbox",
+          "--composer",
+          t.composer,
+          "--native-lock",
+          t.out + "/native.lock",
+        ],
+        stdout=writer,
+      )
+      group.add_defer(() => child.cancel())
+      guard @async.with_timeout(10000, () => reader.read_until("\n"))
+        is Some(line) &&
+        line.strip_prefix("Open your local browser: ") is Some(url) &&
+        url.has_prefix("http://127.0.0.1:") else {
+        fail("Missing private loopback URL")
+      }
+      sessions.push(url.trim().to_owned())
+      ignore(i)
+    }
+    let base = sessions[0]
+    let (page, _) = @http.get(base)
+    assert_eq(page.code, 200)
+    assert_eq(page.headers.get("Cache-Control"), Some("no-store"))
+    let (bad, _) = @http.get(base + "catalog", headers={
+      "Origin": "https://example.invalid",
+    })
+    assert_eq(bad.code, 400)
+    let (cross, _) = @http.get(base + "catalog", headers={
+      "Sec-Fetch-Site": "cross-site",
+    })
+    assert_eq(cross.code, 400)
+    for input in ["{}", "{\"inspect\":true,\"inspect\":true}"] {
+      let (rejection, _) = @http.post(base + "attachments", input, headers={
+        "Content-Type": "application/json",
+      })
+      assert_eq(rejection.code, 400)
+    }
+    guard base.strip_prefix("http://") is Some(local_url) &&
+      local_url.split_once("/") is Some((host, route)) else {
+      fail("Expected loopback session")
+    }
+    let socket = @socket.Tcp::connect(@socket.Addr::parse(host))
+    defer socket.close()
+    socket.write(
+      "POST /\{route}attachments HTTP/1.1\r\nHost: \{host}\r\nContent-Type: application/json\r\nContent-Length: 1048577\r\n\r\n",
+    )
+    guard socket.read_until("\n") is Some(line) && line.contains(" 400 ") else {
+      fail("Oversize request not refused before body")
+    }
+    let log = run("node", [t.script("mail"), base])
+    assert_true(log.contains("PASS production DOM"))
+    let drafts = run("node", [t.script("mail"), sessions[1], sessions[2]])
+    assert_true(drafts.contains("fresh controller draft"))
+    save(t.out + "/mailbox-dom.log", log + drafts)
+    println(
+      "Verified private loopback session, origin and request restrictions, mixed review, attachment opt-in, draft reopen and stale responses",
+    )
+    group.return_immediately(())
+  }
+}
+
+///|
+/// Compare the retained Word and JUnit examples byte for byte and consume
+/// the author's freshly downloaded selection with the native composer.
+async fn Tools::documents(t : Tools) -> Unit {
+  let base = "examples/review-docx"
+  let launch = base + "/launch.docx"
+  let selected = base + "/selections.json"
+  let before = base + "-comparison/before.docx"
+  let after = base + "-comparison/after.docx"
+  let agenda = base + "-plan/agenda.json"
+  let replan = [base + "-replan/agenda.json", before, after, selected]
+  let cli = t.exe("docx")
+  let initial = hash(launch)
+  for
+    (args, file) in [
+      (["catalog", launch], "/catalog.json"),
+      (
+        ["plan-packet", agenda, launch, base + "-plan/selections.json"],
+        "-plan/planning.html",
+      ),
+      (["compare", before, after], "-comparison/changes.json"),
+      (["compare-packet", before, after], "-comparison/changes.html"),
+      (["replan-draft", ..replan], "-replan/draft.json"),
+      (
+        ["replan", ..replan, base + "-replan/choices.json"],
+        "-replan/selections.json",
+      ),
+      (
+        [
+          "agenda",
+          base + "/agenda.json",
+          launch,
+          selected,
+          "--composer",
+          t.composer,
+        ],
+        "/imported-agenda.json",
+      ),
+      (
+        [
+          "preview",
+          base + "/agenda.json",
+          launch,
+          selected,
+          "--composer",
+          t.composer,
+        ],
+        "/preview.md",
+      ),
+      (
+        [
+          "bundle",
+          base + "/agenda.json",
+          launch,
+          selected,
+          "--composer",
+          t.composer,
+        ],
+        "/review.json",
+      ),
+    ] {
+    assert_eq(run(cli, args), @fs.read_file(base + file).text(), msg=file)
+  }
+  let packet = run(cli, ["packet", launch])
+  assert_true(
+    packet.contains("id=\"comment-7\"") && !packet.contains("<script"),
+  )
+  ignore(run(cli, ["plan-packet", agenda, after, selected], reject=true))
+  let recipe = t.out + "/author-selections.json"
+  let log = run("node", [t.script("author"), recipe, cli])
+  assert_true(log.contains("\"passed\":11,\"failed\":0"))
+  save(t.out + "/author-dom.log", log)
+  save(
+    t.out + "/author-bundle.json",
+    run(cli, ["bundle", agenda, launch, recipe, "--composer", t.composer]),
+  )
+  assert_eq(initial, hash(launch))
+  println(
+    "Verified DOCX intake, source packets, revision comparison, explicit replanning and 11 authoring workflows",
+  )
+  let j = t.exe("junit")
+  let raw = "examples/review-junit/"
+  let pair = "examples/review-junit-comparison/"
+  let old = pair + "before.xml"
+  let fresh = pair + "after.xml"
+  for
+    (args, expected) in [
+      (["catalog", raw + "results.xml"], raw + "catalog.json"),
+      (
+        [
+          "draft",
+          raw + "agenda.json",
+          raw + "source.md",
+          raw + "results.xml",
+          raw + "selections.json",
+        ],
+        raw + "imported-agenda.json",
+      ),
+      (["compare", old, fresh], pair + "comparison.json"),
+      (
+        [
+          "comparison-draft",
+          pair + "agenda.json",
+          pair + "source.md",
+          old,
+          fresh,
+          pair + "selections.json",
+        ],
+        pair + "imported-agenda.json",
+      ),
+    ] {
+    let output = t.out + "/junit-" + args[0] + ".json"
+    let command = ["--output", output, ..args]
+    let status = run(j, command)
+    assert_true(status.contains("sha256:" + hash(expected)))
+    assert_eq(hash(expected), hash(output))
+    ignore(run(j, command, reject=true))
+    assert_eq(hash(expected), hash(output))
+  }
+  let bad = t.out + "/reject.json"
+  ignore(
+    run(
+      j,
+      [
+        "--output",
+        bad,
+        "comparison-draft",
+        pair + "agenda.json",
+        pair + "source.md",
+        fresh,
+        old,
+        pair + "selections.json",
+      ],
+      reject=true,
+    ),
+  )
+  assert_false(@fs.exists(bad))
+  println(
+    "Verified four JUnit commands, exact saved outputs, stale order and exclusive creation",
+  )
+}
+
+///|
+async fn main {
+  guard @env.args()[:] is [_, mode, build, web, out] &&
+    (mode == "local" || mode == "retained") &&
+    out.has_prefix("/") else {
+    fail(
+      "Expected local|retained ABSOLUTE_NATIVE_TARGET ABSOLUTE_WEB_TARGET NEW_ABSOLUTE_EVIDENCE",
+    )
+  }
+  let native_dir = @fs.realpath(build) + "/native/debug/build/cmd"
+  let composer = if mode == "retained" {
+    input("MOONCHAT_REVIEW_COMPOSER")
+  } else {
+    native_dir + "/review_compose/review_compose.exe"
+  }
+  if mode == "retained" {
+    pins(composer)
+  }
+  @fs.mkdir(out, recursive=false, allow_exist=false)
+  for part in ["html", "attachments"] {
+    @fs.mkdir(out + "/" + part, recursive=false, allow_exist=false)
+  }
+  let t : Tools = {
+    composer,
+    native_dir,
+    out,
+    web: @fs.realpath(web) + "/js/release/build",
+  }
+  t.profiles()
+  t.documents()
+  t.decisions()
+  t.workbench()
+  if mode == "retained" {
+    pins(composer)
+  }
+  save(
+    out + "/verified.json",
+    Json::object({
+      "mode": Json::string(mode),
+      "composer_sha256": Json::string(hash(composer)),
+    }).stringify(),
+  )
+}

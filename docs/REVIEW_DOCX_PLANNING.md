@@ -15,10 +15,10 @@ create receipts, validate evidence references or change review status.
 
 ## Try the retained synthetic planning journey
 
-From the repository root, with Python 3.10+ and no installed packages:
+Run the following from the repository root with MoonBit.
 
 ```sh
-python -B tools/review_docx/review_docx.py plan-packet examples/review-docx-plan/agenda.json examples/review-docx/launch.docx examples/review-docx-plan/selections.json > planning.html
+moon run --target native cmd/review_docx -- plan-packet examples/review-docx-plan/agenda.json examples/review-docx/launch.docx examples/review-docx-plan/selections.json > planning.html
 ```
 
 Open the resulting file in a browser. The example asks two named humans about
@@ -44,8 +44,8 @@ visible as original evidence. All names and content are fictional. The retained
    existing importer with an absolute path to your trusted native composer:
 
 ```sh
-python -B tools/review_docx/review_docx.py agenda examples/review-docx-plan/agenda.json examples/review-docx/launch.docx examples/review-docx-plan/selections.json --composer "$COMPOSER" > imported-agenda.json
-python -B tools/review_docx/review_docx.py bundle examples/review-docx-plan/agenda.json examples/review-docx/launch.docx examples/review-docx-plan/selections.json --composer "$COMPOSER" > review.json
+moon run --target native cmd/review_docx -- agenda examples/review-docx-plan/agenda.json examples/review-docx/launch.docx examples/review-docx-plan/selections.json --composer "$COMPOSER" > imported-agenda.json
+moon run --target native cmd/review_docx -- bundle examples/review-docx-plan/agenda.json examples/review-docx/launch.docx examples/review-docx-plan/selections.json --composer "$COMPOSER" > review.json
 ```
 
 The native composer remains required for both of those outputs. A planning page
@@ -112,7 +112,7 @@ the program reads its inputs. There is no network, authentication, automatic
 build, dependency installation, browser launch or implicit composer invocation.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python -B -m unittest discover -s tools/review_docx -p 'test_*.py' -v
+moon test --target native tools/intake
 ```
 
 Focused tests exercise actual CLI generation, deterministic output, input
@@ -120,8 +120,8 @@ preservation, exact snapshot hashes, source/comment/plan navigation, partial
 selection with retained dissent, multiple named reviewers, duplicate display
 names, requestless drafts, reordered and edited notes, inert authored content,
 long passages and the ordinary importer continuation. Existing importer,
-reading-packet and comparison regressions also run. These are Python/HTML-model
-checks. Native MoonBit compilation/execution, real browser and Word rendering,
+reading-packet and comparison regressions also run. The [intake verifier](REVIEW_INTAKE.md)
+uses the native commands and a DOM model. Real browser and Word rendering,
 accessibility devices, human decisions and receiving-product integration remain
 unqualified. R50 remains last fully verified cumulative; R51–55 remain separate.
 
@@ -132,7 +132,7 @@ packet. The default remains the existing script-free, byte-compatible reading
 view. No plan file is required when starting a new authoring session:
 
 ```sh
-python -B tools/review_docx/review_docx.py plan-packet examples/review-docx-plan/agenda.json examples/review-docx/launch.docx --authoring > authoring.html
+moon run --target native cmd/review_docx -- plan-packet examples/review-docx-plan/agenda.json examples/review-docx/launch.docx --authoring > authoring.html
 ```
 
 You can optionally pass an existing `moonchat.docx-review.v1` recipe before
@@ -181,17 +181,17 @@ browsers may suppress it: save the recipe before closing or refreshing.
 
 The UI checks 1–100 unique comment selections, safe noncolliding keys, required
 fields, existing authors, distinct human reviewers per item, 4 MiB UTF-8 recipe
-output and 16 MiB imported-body bytes. It uses exact Python-computed evidence
+output and 16 MiB imported-body bytes. It uses exact MoonBit-computed evidence
 costs (including full long/overlapping quotes) without embedding those quotes
 again in the script. The complete source page remains bounded at 32 MiB.
-No new Python/JavaScript package or native schema is required.
+No new runtime package or native schema is required.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python -B -m unittest discover -s tools/review_docx -p 'test_*.py' -v
-node tools/review_docx/test_review_docx_author.cjs /tmp/new-selections.json
+moon test --target native tools/intake
 ```
 
-The Node harness invokes the real Python CLI and drives actual emitted controls
+The [intake verifier](REVIEW_INTAKE.md) runs the MoonBit DOM harness under
+Node. It invokes the native CLI and drives actual emitted controls
 with a lightweight DOM model. It covers editing, interruptions, repeated
 controls, reviewer identity, text injection, limits and failed downloads. It
 can retain the exact UI-authored recipe for the real native consumer checks.

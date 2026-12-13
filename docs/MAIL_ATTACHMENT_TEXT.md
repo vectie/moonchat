@@ -6,11 +6,11 @@ exploration retain their existing behavior: attachments remain opaque.
 
 ## Inspect and deliberately choose
 
-From the source directory, with Python 3.9+:
+From the source directory, with MoonBit:
 
 ```sh
-python3 -B scripts/review_eml.py catalog original.eml --attachment-text
-python3 -B scripts/review_mbox.py catalog original.mbox --attachment-text
+moon run cmd/review_eml -- catalog original.eml --attachment-text
+moon run cmd/review_mbox -- catalog original.mbox --attachment-text
 ```
 
 This opt-in decodes all accessible `Content-Disposition: attachment` leaves
@@ -21,7 +21,7 @@ HTML attachment payloads, PDFs, nested messages and attachment containers remain
 opaque. Their descendants are never selected. Inline parts, including inline
 parts with filenames, are not attachments under this deliberately narrow profile.
 
-For a saved mailbox, `python3 -B scripts/review_mbox.py search original.mbox
+For a saved mailbox, `moon run cmd/review_mbox -- search original.mbox
 'rollback owner' --field attachment` explicitly searches this same decoded
 attachment profile. [MAILBOX_SEARCH.md](MAILBOX_SEARCH.md) explains bounded
 excerpts, exact message/MIME locators, digest-pinned continuation, and copying
@@ -92,8 +92,8 @@ aggregate imported-evidence limit applies across the whole selection list.
 Use the same `agenda`, `preview`, and `bundle` commands below for either version.
 
 ```sh
-python3 -B scripts/review_eml.py preview agenda.json original.eml selection.json --composer /absolute/path/to/review_compose.exe
-python3 -B scripts/review_mbox.py bundle agenda.json original.mbox selection.json --composer /absolute/path/to/review_compose.exe
+moon run cmd/review_eml -- preview agenda.json original.eml selection.json --composer /absolute/path/to/review_compose.exe
+moon run cmd/review_mbox -- bundle agenda.json original.mbox selection.json --composer /absolute/path/to/review_compose.exe
 ```
 
 Both companions support `agenda`, `bundle`, and `preview`; every route validates
@@ -126,15 +126,14 @@ mail reader, not exhaustive RFC compliance or a graphical mail client.
 
 ## Regression verification
 
-Run `python3 -B scripts/test_review_mail_attachment.py` with:
+Follow [the retained intake checks](REVIEW_INTAKE.md) with these environment variables.
 
 - `MOONCHAT_REVIEW_COMPOSER`: trusted retained native composer executable
 - `MOONCHAT_COMPOSER_INPUTS`: retained native-input SHA-256 receipt
-- `MOONCHAT_ATTACHMENT_EVIDENCE`: fresh evidence directory (must not exist)
 
 Tests require the real pinned composer, verify every native source pin and fail
 instead of silently skipping missing configuration. They cover both real CLI
 journeys, pending named decisions, deterministic output, stale-source refusal,
 attachment/body separation, legacy behavior, decoding and malformed selections.
-Native source/interfaces are unchanged; host qualification, receiver acceptance,
+Host qualification, receiver acceptance,
 installed lifecycle and full-product release gates remain separate.

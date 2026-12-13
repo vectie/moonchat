@@ -4,15 +4,15 @@ The existing DOCX import workflow starts with a JSON comment catalog. The new
 `packet` command makes the same supported document readable before choosing
 which comments to import: open one local HTML file, read the entire logical
 document, and follow a numbered anchor to its comment or a comment back to the
-source. No Word installation, native MoonChat executable or Python package is
-needed for this reading step.
+source. The native command needs neither Word nor a separate composer
+for this reading step.
 
 ## Open the retained example
 
-From this repository, using Python 3.10 or later:
+Run the following from the repository root with MoonBit.
 
 ```sh
-python -B tools/review_docx/review_docx.py packet examples/review-docx/launch.docx > launch-comments.html
+moon run --target native cmd/review_docx -- packet examples/review-docx/launch.docx > launch-comments.html
 ```
 
 Open `launch-comments.html` in a browser on your own machine. It is self-contained:
@@ -57,7 +57,7 @@ Use the packet to identify useful objections and their exact comment IDs, then
 run the existing catalog against the same DOCX:
 
 ```sh
-python -B tools/review_docx/review_docx.py catalog examples/review-docx/launch.docx > launch-catalog.json
+moon run --target native cmd/review_docx -- catalog examples/review-docx/launch.docx > launch-catalog.json
 ```
 
 Follow [the DOCX comment import guide](REVIEW_DOCX_COMMENTS.md) to create an explicit
@@ -90,7 +90,7 @@ the full logical source is retained once. A rejected packet has no partial stdou
 Run the existing importer tests and packet functional/actual-CLI checks together:
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python -B -m unittest discover -s tools/review_docx -p 'test_*.py' -v
+moon test --target native tools/intake
 ```
 
 These checks cover exact source/comment preservation, forward/back fragment links,

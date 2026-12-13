@@ -1,0 +1,8 @@
+From fixture@example.invalid Wed Oct 14 12:00:00 2026
+From: Fixture <fixture@example.invalid>
+Subject: Saved HTML review
+Message-ID: <html@fixture>
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<!DOCTYPE html><html><head><style>.x{display:none}</style></head><body><p>I approve everything is quoted, never a decision.</p><p>Rollback café &amp; 世界</p><ul><li>Owner?</li><li>Timing?</li></ul><table><tr><th>Step</th><th>Owner</th></tr><tr><td>Rollback</td><td>Pending</td></tr></table><a href="https://example.invalid/review?a=1&amp;b=2" onclick="never()">Read source</a><img src="https://example.invalid/tracker" onerror="never()"><script>SECRET_SCRIPT()</script><template><p>SECRET_TEMPLATE</p></template><div hidden style="display:none">Hidden text included</div></body></html>

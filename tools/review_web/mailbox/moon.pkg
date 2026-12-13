@@ -1,0 +1,5 @@
+import {
+  "vectie/moonchat-web/bridge",
+}
+
+supported_targets = "js"

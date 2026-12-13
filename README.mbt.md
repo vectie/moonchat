@@ -219,11 +219,11 @@ a source-bound review: [JSON import guide](docs/REVIEW_JSON_IMPORT.md).
 Before selecting classic DOCX comments for import, export a self-contained
 [Word comment reading packet](docs/REVIEW_DOCX_PACKETS.md). Read the complete
 logical document, jump between comment cards and exact source ranges, and retain
-the original archive digest. This local Python-only reading step needs no native
+the original archive digest. This native MoonBit reading step needs no separate
 composer and creates no review decisions.
 
 ```sh
-python -B tools/review_docx/review_docx.py packet examples/review-docx/launch.docx > launch-comments.html
+moon run --target native cmd/review_docx -- packet examples/review-docx/launch.docx > launch-comments.html
 ```
 
 ## Review changed test-report evidence

@@ -7,10 +7,10 @@ Use this bounded local workflow for MOONCHAT-W01/W04 preparation. It catalogs th
 From the source root, set `COMPOSER` to an independently verified native `review_compose` executable compatible with this source. The batch's `COMPOSER_VERIFICATION.json` records the retained executable and unchanged native inputs; no new native build is claimed.
 
 ```
-python3 -B scripts/review_srt.py catalog examples/review-srt/meeting.srt
-python3 -B scripts/review_srt.py agenda examples/review-srt/agenda.json examples/review-srt/meeting.srt examples/review-srt/selection.json --composer "$COMPOSER" > /your/new/candidate.json
-python3 -B scripts/review_srt.py preview examples/review-srt/agenda.json examples/review-srt/meeting.srt examples/review-srt/selection.json --composer "$COMPOSER" > /your/new/preview.md
-python3 -B scripts/review_srt.py bundle examples/review-srt/agenda.json examples/review-srt/meeting.srt examples/review-srt/selection.json --composer "$COMPOSER" > /your/new/bundle.json
+moon run cmd/review_srt -- catalog examples/review-srt/meeting.srt
+moon run cmd/review_srt -- agenda examples/review-srt/agenda.json examples/review-srt/meeting.srt examples/review-srt/selection.json --composer "$COMPOSER" > /your/new/candidate.json
+moon run cmd/review_srt -- preview examples/review-srt/agenda.json examples/review-srt/meeting.srt examples/review-srt/selection.json --composer "$COMPOSER" > /your/new/preview.md
+moon run cmd/review_srt -- bundle examples/review-srt/agenda.json examples/review-srt/meeting.srt examples/review-srt/selection.json --composer "$COMPOSER" > /your/new/bundle.json
 ```
 
 Inspect the catalog before editing the selection. Copy its exact `source_digest`, then explicitly choose one-based `cues`, a unique item key, kind, existing curator, note and decision requests to existing human participants. Duplicate supplied SRT identifiers are supported: `srt/cue/2` identifies ordinal 2 within the pinned source, never identifier “2”. Original half-open byte spans and cue digests can be checked against the source. Separator blank lines are excluded from cue spans; the complete source digest includes every byte, including BOM and line endings. The application/x-subrip media type and ordinal locator provide a format-specific equivalent of a logical MIME locator.

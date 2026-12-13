@@ -1,14 +1,14 @@
 # Bring Word comments and their source passages into a review
 
 A document reviewer often leaves the useful objections inside a `.docx`, attached
-to specific passages. `tools/review_docx/review_docx.py` catalogs those classic
+to specific passages. `cmd/review_docx` catalogs those classic
 Word comments, joins each to its main-document range, and imports selected points
 into the existing editable MoonChat agenda. The resulting review binds the exact
 original DOCX archive, including its comments, rather than a lossy text export.
 
-The adapter uses Python 3.10+ standard-library ZIP/XML support and the existing
-native `cmd/review_compose` executable. It does not require Word, LibreOffice,
-Python packages, network access or any new MoonBit dependency. Native MoonChat
+The native MoonBit adapter reads archive members with the core ZIP reader
+and uses a bounded XML parser. No network access or Word installation is
+needed. The `cmd/review_compose` executable validates selected evidence. Native MoonChat
 remains the final authority for valid participants, item types, source binding,
 required decisions and pending bundle semantics. Its existing contracts are
 unchanged. This is a local preparation workflow, not a Word add-in or hosted
@@ -23,10 +23,10 @@ absolute path to that trusted executable; the adapter never searches PATH or
 builds software implicitly.
 
 ```sh
-python tools/review_docx/review_docx.py catalog examples/review-docx/launch.docx > catalog.json
-python tools/review_docx/review_docx.py agenda examples/review-docx/agenda.json examples/review-docx/launch.docx examples/review-docx/selections.json --composer "$COMPOSER" > imported-agenda.json
-python tools/review_docx/review_docx.py preview examples/review-docx/agenda.json examples/review-docx/launch.docx examples/review-docx/selections.json --composer "$COMPOSER" > preview.md
-python tools/review_docx/review_docx.py bundle examples/review-docx/agenda.json examples/review-docx/launch.docx examples/review-docx/selections.json --composer "$COMPOSER" > review.json
+moon run --target native cmd/review_docx -- catalog examples/review-docx/launch.docx > catalog.json
+moon run --target native cmd/review_docx -- agenda examples/review-docx/agenda.json examples/review-docx/launch.docx examples/review-docx/selections.json --composer "$COMPOSER" > imported-agenda.json
+moon run --target native cmd/review_docx -- preview examples/review-docx/agenda.json examples/review-docx/launch.docx examples/review-docx/selections.json --composer "$COMPOSER" > preview.md
+moon run --target native cmd/review_docx -- bundle examples/review-docx/agenda.json examples/review-docx/launch.docx examples/review-docx/selections.json --composer "$COMPOSER" > review.json
 ```
 
 Redirect only to new paths, never to an input. The shell truncates the destination
@@ -51,7 +51,7 @@ Use the [DOCX reading packet](REVIEW_DOCX_PACKETS.md) to browse the complete log
 document alongside every classic comment without a native build:
 
 ```sh
-python -B tools/review_docx/review_docx.py packet examples/review-docx/launch.docx > launch-comments.html
+moon run --target native cmd/review_docx -- packet examples/review-docx/launch.docx > launch-comments.html
 ```
 
 The packet links comment IDs to exact source positions and keeps the archive

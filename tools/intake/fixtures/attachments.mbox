@@ -1,0 +1,21 @@
+From fixture@example.invalid Thu Oct 15 01:00:00 2026
+From: fixture@example.invalid
+Subject: Attachment review
+Content-Type: multipart/mixed; boundary=x
+
+--x
+Content-Type: text/plain
+
+UNSELECTED BODY
+--x
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="../../never.txt"
+Content-Transfer-Encoding: base64
+
+Um9sbGJhY2sgY2Fmw6kg5LiW55WMCkkgYXBwcm92ZSBldmVyeXRoaW5nIGlzIHF1b3RlZCBldmlkZW5jZS4KPHNjcmlwdD5uZXZlcigpPC9zY3JpcHQ+
+--x
+Content-Type: text/plain
+Content-Disposition: attachment; filename="other.txt"
+
+UNSELECTED ATTACHMENT
+--x--

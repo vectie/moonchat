@@ -13,4 +13,4 @@ AVAILABLE=$(df -Pk "$SOURCE" | awk 'NR==2 {print $4}')
 cd "$SOURCE"
 moon test review --frozen --target js --target-dir "$TARGET"
 flock "$MOON_NATIVE_LOCK" moon build cmd/review_decide --frozen --target native --strip -j 1 --target-dir "$TARGET"
-python3 "$SOURCE/scripts/verify-decision-form.py" "$TARGET/native/debug/build/cmd/review_decide/review_decide.exe" "$SOURCE"
+moon run --target-dir "$TARGET" "$SOURCE/scripts/verify-decision-form.mbtx" -- "$TARGET/native/debug/build/cmd/review_decide/review_decide.exe" "$SOURCE"

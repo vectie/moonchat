@@ -14,12 +14,12 @@ choices or complete the W05 host review journey.
 
 ## Run the complete retained example
 
-From the repository root, use Python 3.10+ with no third-party packages. Pick new
+From the repository root, use MoonBit. Pick new
 output paths; the CLI refuses to overwrite any existing file.
 
 ```sh
-python -B tools/review_docx/review_junit.py --output /tmp/report-comparison.json compare examples/review-junit-comparison/before.xml examples/review-junit-comparison/after.xml
-python -B tools/review_docx/review_junit.py --output /tmp/changed-tests-agenda.json comparison-draft examples/review-junit-comparison/agenda.json examples/review-junit-comparison/source.md examples/review-junit-comparison/before.xml examples/review-junit-comparison/after.xml examples/review-junit-comparison/selections.json
+moon run --target native cmd/review_junit -- --output /tmp/report-comparison.json compare examples/review-junit-comparison/before.xml examples/review-junit-comparison/after.xml
+moon run --target native cmd/review_junit -- --output /tmp/changed-tests-agenda.json comparison-draft examples/review-junit-comparison/agenda.json examples/review-junit-comparison/source.md examples/review-junit-comparison/before.xml examples/review-junit-comparison/after.xml examples/review-junit-comparison/selections.json
 ```
 
 The synthetic example has six cases in each report and six comparison groups:
@@ -139,15 +139,13 @@ created file; preserve the original inputs and choose a fresh path when retrying
 No files are shared. Selected logs may be sensitive, so review before sharing.
 
 ```sh
-PYTHONDONTWRITEBYTECODE=1 python -B -m unittest discover -s tools/review_docx -p 'test_*.py' -v
+moon test --target native tools/intake
 ```
 
-98 focused Python tests pass, including 12 new comparison tests covering actual
+The [intake verifier](REVIEW_INTAKE.md) and native tests cover actual
 CLI comparison → row selection → agenda creation → reopening, earlier discussion
 preservation, ambiguity, absent evidence, status distinctions, source/report
 bindings, no-overwrite, invalid late selection and deterministic retained outputs.
-The real existing Python planning-shape check is exercised, with no fake native
-composer. Native MoonBit, browser/host UI, runner execution, human authentication,
-receipt delivery and receiving-product acceptance remain unqualified. No install,
-network, browser or Moon command was used. R50 remains the last fully verified
-cumulative result; R51–55 remain separate.
+The checks use the native planning-shape validator. Browser and host UI,
+runner execution, human authentication, receipt delivery and receiving-product
+acceptance remain unqualified.

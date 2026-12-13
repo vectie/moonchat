@@ -1,0 +1,12 @@
+import {
+  "vectie/moonchat-web/bridge",
+  "vectie/moonchat-web/mailbox",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")
+
+options(
+  link: { "js": { "format": "iife" } },
+)

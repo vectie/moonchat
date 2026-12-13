@@ -4,7 +4,7 @@ Start from an existing editable agenda, a local Unix MBOX snapshot, and an
 explicit absolute path to a trusted existing `review_compose` executable:
 
 ```
-python3 -B scripts/review_mbox_workbench.py agenda.json snapshot.mbox \
+moon run cmd/review_mbox_workbench -- agenda.json snapshot.mbox \
   --composer /absolute/path/to/review_compose.exe \
   --native-lock /absolute/path/to/shared/native-build.lock
 ```
@@ -12,8 +12,7 @@ python3 -B scripts/review_mbox_workbench.py agenda.json snapshot.mbox \
 Open the printed `http://127.0.0.1:PORT/SESSION/` URL in your local browser.
 The server binds only IPv4 loopback; optional `--port` chooses a port instead
 of the default ephemeral port. Keep the session URL private. Stop with Ctrl-C.
-There are no dependencies beyond Python's standard library and the existing
-native composer (plus POSIX `fcntl` for shared locking). No live account,
+The native MoonBit workbench and composer share a filesystem lock. No live account,
 provider, credential, remote write or HTML mail interpretation is involved.
 
 ## Curate without writing selection JSON
@@ -112,15 +111,7 @@ workbench does not install, build or authenticate arbitrary executables.
 
 ## Validation
 
-Set `MOONCHAT_REVIEW_COMPOSER` to an independently verified native executable
-and `MOONCHAT_NATIVE_LOCK` to the shared absolute lock path, then run:
-
-```
-cd scripts
-python3 -B -m unittest -v test_review_mbox_workbench
-```
-
-These tests use real loopback HTTP and native composition. The production JS
+Follow [the native intake checks](REVIEW_INTAKE.md). These tests use real loopback HTTP and native composition. The compiled MoonBit
 controller is exercised using a minimal DOM test double and real HTTP, not a
 browser engine. Tests download a draft to a small file, start a fresh server,
 reopen incomplete mixed evidence, finish edits and verify the exact native
@@ -128,4 +119,4 @@ pending bundle. Separate controller instances exercise the file-picker flow,
 failed/racing reopens and renewed attachment inspection. Node is required only
 for that test. Browser visual layout, actual browser/OS file dialogs,
 real-browser accessibility, installed lifecycle, cross-product acceptance and
-full release gates remain unrun. No MoonBit source/interface changes are made.
+full release gates remain unrun.

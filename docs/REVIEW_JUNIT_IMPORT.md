@@ -10,11 +10,11 @@ journey, validate a bundle natively, or establish that a test runner succeeded.
 
 ## Prepare, inspect, edit
 
-From the repository root with Python 3.10+ and no third-party packages:
+Run the following from the repository root with MoonBit.
 
 ```
-python3 -B tools/review_docx/review_junit.py --output /tmp/test-catalog.json catalog examples/review-junit/results.xml
-python3 -B tools/review_docx/review_junit.py --output /tmp/test-agenda.json draft examples/review-junit/agenda.json examples/review-junit/source.md examples/review-junit/results.xml examples/review-junit/selections.json
+moon run --target native cmd/review_junit -- --output /tmp/test-catalog.json catalog examples/review-junit/results.xml
+moon run --target native cmd/review_junit -- --output /tmp/test-agenda.json draft examples/review-junit/agenda.json examples/review-junit/source.md examples/review-junit/results.xml examples/review-junit/selections.json
 ```
 
 The supplied example is synthetic. It selects an invoice failure and a skipped
@@ -30,7 +30,7 @@ review_compose bundle /tmp/test-agenda.json examples/review-junit/source.md > /t
 Those final commands require your separately installed trusted native composer;
 they were not run or qualified for this change. Native validation may still
 refuse a draft. Redirect to a fresh path; shell redirection can truncate inputs.
-The Python tool never invokes the composer or writes a bundle itself.
+The native intake tool never invokes the composer or writes a bundle itself.
 
 1. Retain exact report and reviewed artifact bytes. Catalog the report. Its
    zero-based indexes distinguish repeated case names across nested suites.
@@ -80,15 +80,15 @@ CLI does not share anything. An interrupted write may leave a partial output.
 ## Focused verification
 
 ```
-python3 -B tools/review_docx/test_review_junit.py
+moon test --target native tools/intake
 ```
 
-Nine dependency-free tests cover nested/repeated names, all four outcome labels,
+The [intake verifier](REVIEW_INTAKE.md) and regression tests cover nested/repeated names, all four outcome labels,
 retained logs/signals, exact digest binding, prior items, decision-prompt editing,
 selection order, actual CLI file reopening and refusal before an invalid late
 selection writes. Checks use the existing planning-shape validator, not a fake
 native composer. Native bundle composition, browser/host review, runner execution
-and receipt return remain unqualified. No Moon commands or installs were run.
+and receipt return remain unqualified.
 
 ## After another report arrives
 

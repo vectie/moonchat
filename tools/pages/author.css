@@ -1,0 +1,7 @@
+.author-compose-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+@media (max-width: 55rem) { .author-compose-layout { display: block; } }
+#authoring label { display: block; margin: .6rem 0; }
+#authoring textarea { display: block; width: 95%; }
+#authoring button, #comments button { margin: .3rem; }
+#authoring input, #authoring select { max-width: 95%; }
+[hidden] { display: none !important; }

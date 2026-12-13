@@ -1,0 +1,56 @@
+supported_targets = "native"
+
+options(
+  "pre-build": [
+    {
+      "input": "app.generated.js",
+      "output": "app.generated.mbt",
+      "command": "moon tool embed --text --name app_source --input $input --output $output",
+    },
+    {
+      "input": "decisions.generated.js",
+      "output": "decisions.generated.mbt",
+      "command": "moon tool embed --text --name decisions_source --input $input --output $output",
+    },
+    {
+      "input": "author.generated.js",
+      "output": "author.generated.mbt",
+      "command": "moon tool embed --text --name author_source --input $input --output $output",
+    },
+    {
+      "input": "style.css",
+      "output": "style.generated.mbt",
+      "command": "moon tool embed --text --name style_source --input $input --output $output",
+    },
+    {
+      "input": "index.html",
+      "output": "index.generated.mbt",
+      "command": "moon tool embed --text --name index_source --input $input --output $output",
+    },
+    {
+      "input": "decision.html",
+      "output": "decision_page.generated.mbt",
+      "command": "moon tool embed --text --name decision_page_source --input $input --output $output",
+    },
+    {
+      "input": "decision.css",
+      "output": "decision_css.generated.mbt",
+      "command": "moon tool embed --text --name decision_css_source --input $input --output $output",
+    },
+    {
+      "input": "word.css",
+      "output": "word_style.generated.mbt",
+      "command": "moon tool embed --text --name word_style_source --input $input --output $output",
+    },
+    {
+      "input": "author.css",
+      "output": "author_style.generated.mbt",
+      "command": "moon tool embed --text --name author_style_source --input $input --output $output",
+    },
+    {
+      "input": "author.html",
+      "output": "author_form.generated.mbt",
+      "command": "moon tool embed --text --name author_form_source --input $input --output $output",
+    },
+  ],
+)

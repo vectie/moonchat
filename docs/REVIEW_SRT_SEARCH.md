@@ -7,8 +7,8 @@ item (MOONCHAT-W01/W04).
 From the repository root:
 
 ```
-python3 -B scripts/review_srt.py search examples/review-srt/meeting.srt --text rollback --context 1
-python3 -B scripts/review_srt.py search examples/review-srt/meeting.srt --start-ms 1000 --end-ms 6000
+moon run cmd/review_srt -- search examples/review-srt/meeting.srt --text rollback --context 1
+moon run cmd/review_srt -- search examples/review-srt/meeting.srt --start-ms 1000 --end-ms 6000
 ```
 
 Search uses casefolded literal text, optionally ANDed with an overlapping time
@@ -28,6 +28,6 @@ No matches returns an empty list. Invalid windows, empty criteria and malformed
 SRT fail. Existing SRT input limits apply; results include all matching cues
 within the 10,000-cue source limit. Use fresh output paths when redirecting.
 
-Focused Python and retained native composer tests qualify this local journey.
+Focused MoonBit and retained native composer tests qualify this local journey.
 Native source and interfaces are unchanged; no new native build, graphical host
 UI, accessibility, provider or full release qualification is claimed.
