@@ -20,6 +20,10 @@
   pending review against local artifact bytes.
 - [Product contract](PRODUCT_CONTRACT.md): ownership, authority, canonical
   IDs, consumers and promotion boundary.
+- [Architecture](ARCHITECTURE.md): module structure, data flow, authority
+  boundaries and canonical interfaces.
+- [Engineering handoff](project/HANDOFF.md): entry points, verification
+  commands and operational invariants.
 - [Portable review workflow](../workflows/portable-conversation-review.md):
   import, decision and projection lifecycle.
 - [Review authority policy](../policies/conversation-review-authority.md):

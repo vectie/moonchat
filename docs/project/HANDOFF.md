@@ -1,0 +1,57 @@
+# MoonChat Engineering Handoff
+
+This document records the active entry points, verification commands, and operational constraints for working in `vectie/moonchat`.
+
+## Entry Points
+
+- **Root module**: `moon.mod` (`vectie/moonchat`, dependencies: `moonbitlang/async`, `moonbitlang/x`, `vectie/moonlib`).
+- **Core review library**: `review/` (public surface tracked in `review/pkg.generated.mbti` and documented with runnable examples in [review/README.mbt.md](../review/README.mbt.md)).
+- **MoonFlow v2 adapter**: `flow_adapter/` and `cmd/moonflow_adapter/`.
+- **Native intake and CLI tools**: `tools/intake/` and `cmd/review_*` (`cmd/review_compose`, `cmd/review_export`, `cmd/review_decide`, `cmd/review_docx`, `cmd/review_mbox`, `cmd/review_sheet`, `cmd/review_patch`, `cmd/review_slack`, and sibling commands).
+- **Web packet assets**: `tools/review_web/` (separate MoonBit JS-target module) compiled into `tools/pages/*.generated.js` via `scripts/build-review-web.mbtx`.
+- **Contract and boundary references**: [Product Contract](../PRODUCT_CONTRACT.md), [Architecture](../ARCHITECTURE.md), [Consumer UX](../CONSUMER_UX.md), and [Responsibility and Testability](../RESPONSIBILITY_AND_TESTABILITY.md).
+
+## Build and Verification Commands
+
+Run focused checks before and after editing review contracts or adapter behavior:
+
+```sh
+moon check
+moon test review
+moon test flow_adapter --target native
+moon test tools/intake --target native
+moon info
+moon fmt
+```
+
+Run layout smoke verification whenever product-home or `@moonsuite` path resolution changes:
+
+```sh
+scripts/fresh-suite-product-home-smoke.sh
+```
+
+Rebuild and verify web controller bundles after modifying `tools/review_web/`:
+
+```sh
+moon run scripts/build-review-web.mbtx
+```
+
+Targeted workflow verifiers live under `scripts/`:
+
+- `scripts/verify-intake.mbtx`
+- `scripts/verify-decision-form.mbtx` and `scripts/verify-decision-form.sh`
+- `scripts/verify-checklists.mbtx`
+- `scripts/verify-json-edits.mbtx`
+- `scripts/verify-text-edits.mbtx`
+- `scripts/verify-patch-import.mbtx`
+- `scripts/verify-slack-import.mbtx`
+
+## Operational and Development Notes
+
+- **Interface stability**: Inspect `pkg.generated.mbti` and `review/pkg.generated.mbti` after running `moon info`. Downstream MoonSuite products consume public types and functions directly, so every public API change must be deliberate.
+- **Path resolution invariant**: Resolve all product state, service, cache, temp, and accepted-output paths through `@moonsuite` in `moonsuite_layout.mbt`. Never concatenate `.moonsuite` paths manually. When a `books/<book-id>` root is selected, product state resolves through the owning suite root while accepted outputs stay book-scoped.
+- **Append-only evidence invariant**: Never mutate previously written event files under `.moonsuite/products/moonchat/reviews`. Revisions must create a new content-addressed version directory linked to the predecessor artifact and digest.
+- **Authority invariant**: CLI tools, importers, editors, and host authoring exports always produce pending reviews. They must never fabricate or transfer human decision receipts across content edits.
+- **Schema alignment**: `flow_adapter/schema_alignment_wbtest.mbt` checks alignment between runtime DTOs, `schemas/*.schema.json`, and the pinned MoonLib `moonsuite-conversation.v2` contract. Keep both JSON Schemas and whitebox tests in sync when evolving contract fields.
+- **No standalone app**: Do not add a Rabbita desktop UI or `/apps/moonchat` entrypoint. Ordinary user journeys belong to producing and receiving host products (MoonFind, MoonBook, MoonTown) and are qualified under [UI-to-UI Use Cases](../qualification/UI_TO_UI_USE_CASES.md).
+- **Uninstall preservation**: Changes to workspace storage layout must preserve user review evidence as required by [UNINSTALL.md](../../UNINSTALL.md).
