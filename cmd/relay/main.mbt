@@ -100,7 +100,11 @@ async fn changed(root : String, count : Int32, wait_ms : Int32) -> Bool {
 }
 
 ///|
-async fn Gate::handle(g : Gate, stream : &@io.Reader) -> (Int32, String) {
+async fn Gate::handle(
+  g : Gate,
+  stream : &@io.Reader,
+  trial~ : Gate? = None,
+) -> (Int32, String) {
   let mut data = b""
   while data.find(b"\r\n\r\n") is None {
     guard data.length() < 8192 && stream.read_some(max_len=4096) is Some(chunk) else {
@@ -124,10 +128,21 @@ async fn Gate::handle(g : Gate, stream : &@io.Reader) -> (Int32, String) {
   let size = @string.parse_int(fields.get("content-length").unwrap_or("0"))
   guard size is (0..<=6000) else { return (413, "{}") }
   let pair = route == "POST /pair HTTP/1.1"
-  if !pair {
+  // Select a store only by proof of possession. A trial phone never reads
+  // the owner's timeline, including through the count and reply endpoints.
+  let root = if pair {
+    g.root
+  } else {
     guard fields.get("authorization") is Some(auth) &&
-      auth.has_prefix("Bearer ") &&
-      g.authorized(auth[7:].to_owned()) else {
+      auth.has_prefix("Bearer ") else {
+      return (401, "{}")
+    }
+    let device = auth[7:].to_owned()
+    if g.authorized(device) {
+      g.root
+    } else if trial is Some(other) && other.authorized(device) {
+      other.root
+    } else {
       return (401, "{}")
     }
   }
@@ -137,10 +152,14 @@ async fn Gate::handle(g : Gate, stream : &@io.Reader) -> (Int32, String) {
   }
   guard body.length() == size else { return (400, "{}") }
   if pair {
-    return (if g.claim(@utf8.decode(body)) { 200 } else { 403 }, "{}")
+    let payload = @utf8.decode(body)
+    if g.claim(payload) || (trial is Some(other) && other.claim(payload)) {
+      return (200, "{}")
+    }
+    return (403, "{}")
   }
   if route == "GET /messages HTTP/1.1" {
-    return (200, Json::array(@bus.timeline(g.root)).stringify())
+    return (200, Json::array(@bus.timeline(root)).stringify())
   }
   if route == "GET /watch HTTP/1.1" {
     guard fields.get("x-moonchat-count") is Some(raw) &&
@@ -150,7 +169,7 @@ async fn Gate::handle(g : Gate, stream : &@io.Reader) -> (Int32, String) {
     }
     // Never deliver content on a held connection. The subsequent read must
     // pass the current device check, even if the pairing changed mid-wait.
-    if changed(g.root, @string.parse_int(raw), 50000) {
+    if changed(root, @string.parse_int(raw), 50000) {
       return (200, "{}")
     }
     return (204, "")
@@ -165,14 +184,19 @@ async fn Gate::handle(g : Gate, stream : &@io.Reader) -> (Int32, String) {
       } else {
       return (400, "{}")
     }
-    return (200, @bus.reply(g.root, parent, nonce, text).stringify())
+    return (200, @bus.reply(root, parent, nonce, text).stringify())
   }
   (404, "{}")
 }
 
 ///|
-async fn serve(g : Gate, reader : &@io.Reader, writer : &@io.Writer) -> Unit {
-  let (status, payload) = g.handle(reader) catch { _ => (400, "{}") }
+async fn serve(
+  g : Gate,
+  reader : &@io.Reader,
+  writer : &@io.Writer,
+  trial~ : Gate? = None,
+) -> Unit {
+  let (status, payload) = g.handle(reader, trial~) catch { _ => (400, "{}") }
   let size = @utf8.encode(payload).length()
   let phrase = match status {
     200 => "OK"
@@ -202,6 +226,7 @@ async fn listen(
   address : String,
   port : String,
   edge~ : Bool = false,
+  trial~ : Gate? = None,
 ) -> Unit {
   let addr = @socket.Addr::parse(address + ":" + port)
   guard private_address(address) &&
@@ -219,7 +244,7 @@ async fn listen(
     }
     @async.with_timeout(if edge { 56000 } else { 12000 }, () => {
       if edge {
-        serve(g, socket, socket)
+        serve(g, socket, socket, trial~)
         return
       }
       let stream = @tls.Tls::server(
@@ -246,12 +271,27 @@ async fn main {
     println(@bus.mirror_exchange(root, input).stringify())
     return
   }
-  if @env.args() is [_, root, "--edge"] && root.has_prefix("/") {
+  if @env.args() is [_, root, "--edge", .. options] && root.has_prefix("/") {
     guard @fs.exists(root + "/device.sha") || @fs.exists(root + "/pairing.txt") else {
       fail("Provision the paired device digest or a single-use ticket first")
     }
     let gate : Gate = { root, reset: 0UL, attempts: 0, pairing: false, }
-    listen(gate, "127.0.0.1", "18644", edge=true)
+    let trial : Gate? = match options {
+      [] => None
+      ["--trial"] => {
+        let folder = root + "/trial"
+        guard @fs.exists(root + "/device.sha") &&
+          (
+            @fs.exists(folder + "/pairing.txt") ||
+            @fs.exists(folder + "/device.sha")
+          ) else {
+          fail("Pair the owner and provision a separate trial inbox first")
+        }
+        Some({ root: folder, reset: 0UL, attempts: 0, pairing: false, })
+      }
+      _ => fail("Expected --edge [--trial]")
+    }
+    listen(gate, "127.0.0.1", "18644", edge=true, trial~)
     return
   }
   guard @env.args() is [_, root, port, .. addresses] &&

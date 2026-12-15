@@ -4,6 +4,7 @@ async fn exercise(
   route : String,
   device : String,
   body : String,
+  trial~ : Gate? = None,
 ) -> (Int32, String) {
   let data = route +
     " HTTP/1.1\r\nHost: localhost\r\n" +
@@ -14,7 +15,81 @@ async fn exercise(
     body
   let stream = @io.MemoryReader(writer => writer.write(data))
   defer stream.close()
-  gate.handle(stream)
+  gate.handle(stream, trial~)
+}
+
+///|
+async test "optional trial pairing keeps the owner, replies and changes isolated" {
+  let root = "/tmp/moonchat-trial-" + @env.now().to_string()
+  let trial_root = root + "/trial"
+  @fs.mkdir(trial_root, permission=0o700, recursive=true)
+  defer @fs.rmdir(root, recursive=true)
+  let owner : Gate = { root, reset: 0UL, attempts: 0, pairing: false, }
+  let second : Gate = { ..owner, root: trial_root, }
+  let trial = Some(second)
+  let a = hash("owner")
+  let b = hash("other")
+  let c = hash("unpaired")
+  @fs.write_file(root + "/device.sha", hash(a), permission=0o600)
+  @fs.write_file(trial_root + "/pairing.txt", "onetimetoken", permission=0o600)
+  let sample = @bus.publish(root, "town", "host", "a", "a", "private", "owner")
+  guard sample is { "id": String(parent), .. } else { fail("post") }
+  let request : Json = { "device": b, "code": "onetimetoken" }
+  assert_eq(exercise(owner, "POST /pair", "", request.stringify()).0, 403)
+  assert_true(@fs.exists(trial_root + "/pairing.txt"))
+  assert_eq(
+    exercise(owner, "POST /pair", "", request.stringify(), trial~).0,
+    200,
+  )
+  assert_false(@fs.exists(trial_root + "/pairing.txt"))
+  assert_eq(@fs.read_file(root + "/device.sha").text(), hash(a))
+  let replay : Json = { "device": c, "code": "onetimetoken" }
+  assert_eq(
+    exercise(owner, "POST /pair", "", replay.stringify(), trial~).0,
+    403,
+  )
+  assert_eq(exercise(owner, "GET /messages", c, "", trial~).0, 401)
+  assert_eq(exercise(owner, "GET /messages", b, "", trial~), (200, "[]"))
+  assert_eq(exercise(owner, "GET /messages", b, "").0, 401)
+  let foreign : Json = {
+    "parent": parent,
+    "nonce": "cross-box",
+    "body": "reply",
+  }
+  let rejected = try
+    exercise(owner, "POST /reply", b, foreign.stringify(), trial~).0 != 200
+  catch {
+    _ => true
+  }
+  assert_true(rejected)
+  let packet = "GET /watch HTTP/1.1\r\nAuthorization: Bearer " +
+    b +
+    "\r\nX-MoonChat-Count: 0\r\n\r\n"
+  let stream = @io.MemoryReader(writer => writer.write(packet))
+  defer stream.close()
+  @async.with_task_group(group => {
+    group.spawn_bg(() => {
+      @async.sleep(100)
+      ignore(
+        @bus.publish(trial_root, "town", "host", "b", "b", "test", "trial"),
+      )
+    })
+    assert_eq(
+      @async.with_timeout(2500, () => owner.handle(stream, trial~)),
+      (200, "{}"),
+    )
+    assert_eq(
+      @json.parse(exercise(owner, "GET /messages", b, "", trial~).1),
+      Json::array(@bus.timeline(trial_root)),
+    )
+  })
+  assert_eq(
+    @json.parse(exercise(owner, "GET /messages", a, "", trial~).1),
+    Json::array([sample]),
+  )
+  @fs.remove(trial_root + "/device.sha")
+  assert_eq(exercise(owner, "GET /messages", b, "", trial~).0, 401)
+  assert_eq(exercise(owner, "GET /messages", a, "", trial~).0, 200)
 }
 
 ///|
