@@ -1,0 +1,20 @@
+[Unit]
+Description=MoonChat private channel replica
+After=network.target
+
+[Service]
+User=moonchat
+Group=moonchat
+WorkingDirectory=/var/lib/moonchat/channel
+ExecStart=/usr/local/libexec/moonchat-relay /var/lib/moonchat/channel --edge
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/moonchat/channel
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

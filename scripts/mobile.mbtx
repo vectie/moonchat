@@ -1,60 +1,176 @@
 ----
 import {
- "moonbitlang/async@0.22.11/fs",
- "moonbitlang/async@0.22.11/shell",
- "moonbitlang/core/env",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
 }
 ----
 
 ///|
-async fn cmd(bin : String,args : Array[String]) -> String {
-  let r=@shell.Cmd(bin,args[:]).output()
-  guard r.exit_code()==0 else {fail(bin+" "+r.stderr()+r.stdout())}
+async fn cmd(bin : String, args : Array[String]) -> String {
+  let r = @shell.Cmd(bin, args[:]).output()
+  guard r.exit_code() == 0 else { fail(bin + " " + r.stderr() + r.stdout()) }
   r.stdout().trim().to_owned()
 }
 
 ///|
 async fn main {
-  guard @env.args() is [_,dir,ip] && dir.has_prefix("/") && ip.iter().all(c=>c is ('0'..='9'|'.')) else {fail("mobile.mbtx <private-root> <LAN IPv4>")}
-  let sdk=@env.get_env_var("ANDROID_HOME").unwrap()
-  let tools=sdk+"/build-tools/35.0.0/"
-  let platform=sdk+"/platforms/android-35/android.jar"
-  let out=@fs.realpath(".")+"/_build/native-mobile"
-  for d in [dir,out,out+"/assets",out+"/res",out+"/lib/arm64-v8a"] {
-    @fs.mkdir(d,permission=0o700,recursive=true,allow_exist=true)
+  guard @env.args() is [_, dir, ip] &&
+    dir.has_prefix("/") &&
+    (ip == "kq.vectie.cc" || ip.iter().all(c => c is ('0'..<='9' | '.'))) else {
+    fail("mobile.mbtx <private-root> <LAN IPv4 | kq.vectie.cc>")
   }
-  if !@fs.exists(dir+"/tls.key") {
-    ignore(cmd("openssl",["req","-x509","-newkey","ec","-pkeyopt","ec_paramgen_curve:prime256v1","-nodes","-days","730","-subj","/CN=MoonChat private relay","-keyout",dir+"/tls.key","-out",dir+"/tls.crt"]))
-    @fs.chmod(dir+"/tls.key",0o600)
+  let sdk = @env.get_env_var("ANDROID_HOME").unwrap()
+  let tools = sdk + "/build-tools/35.0.0/"
+  let platform = sdk + "/platforms/android-35/android.jar"
+  let out = @fs.realpath(".") + "/_build/native-mobile"
+  for d in [dir, out, out + "/assets", out + "/res", out + "/lib/arm64-v8a"] {
+    @fs.mkdir(d, permission=0o700, recursive=true, allow_exist=true)
   }
-  let password=dir+"/signing.pass"
-  if !@fs.exists(password) {@fs.write_file(password,cmd("openssl",["rand","-hex","24"])+"\n",permission=0o600)}
-  let keystore=dir+"/android.p12"
+  if ip != "kq.vectie.cc" && !@fs.exists(dir + "/tls.key") {
+    ignore(
+      cmd("openssl", [
+        "req",
+        "-x509",
+        "-newkey",
+        "ec",
+        "-pkeyopt",
+        "ec_paramgen_curve:prime256v1",
+        "-nodes",
+        "-days",
+        "730",
+        "-subj",
+        "/CN=MoonChat private relay",
+        "-keyout",
+        dir + "/tls.key",
+        "-out",
+        dir + "/tls.crt",
+      ]),
+    )
+    @fs.chmod(dir + "/tls.key", 0o600)
+  }
+  let password = dir + "/signing.pass"
+  if !@fs.exists(password) {
+    @fs.write_file(
+      password,
+      cmd("openssl", ["rand", "-hex", "24"]) + "\n",
+      permission=0o600,
+    )
+  }
+  let keystore = dir + "/android.p12"
   if !@fs.exists(keystore) {
-    ignore(cmd("keytool",["-genkeypair","-keystore",keystore,"-storepass:file",password,"-alias","moonchat","-keyalg","RSA","-keysize","3072","-validity","10000","-dname","CN=MoonChat personal build"]))
-    @fs.chmod(keystore,0o600)
+    ignore(
+      cmd("keytool", [
+        "-genkeypair", "-keystore", keystore, "-storepass:file", password, "-alias",
+        "moonchat", "-keyalg", "RSA", "-keysize", "3072", "-validity", "10000", "-dname",
+        "CN=MoonChat personal build",
+      ]),
+    )
+    @fs.chmod(keystore, 0o600)
   }
-  ignore(cmd("openssl",["x509","-in",dir+"/tls.crt","-outform","DER","-out",out+"/assets/server.der"]))
-  @fs.write_file(out+"/assets/host",ip)
-  let repo=@fs.realpath("android")
-  let lib=@fs.realpath("../loppia/native")
-  let cmake=sdk+"/cmake/3.22.1/bin/"
-  let ndk=sdk+"/ndk/27.2.12479018"
-  ignore(cmd("env",["MOONBIT_NEW_NATIVE=0","moon","-C",repo,"build","app","--target","native","--release"]))
-  let source=repo+"/_build/native/release/build/vectie/moonchat_mobile/app/app.c"
-  ignore(cmd(cmake+"cmake",["-S",lib,"-B",out+"/obj","-G","Ninja","-DCMAKE_MAKE_PROGRAM="+cmake+"ninja","-DANDROID_ABI=arm64-v8a","-DANDROID_PLATFORM=android-28","-DCMAKE_BUILD_TYPE=Release","-DLOPPIA_NATIVE_ACTIVITY=ON","-DLOPPIA_APP_SOURCE="+source,"-DCMAKE_TOOLCHAIN_FILE="+ndk+"/build/cmake/android.toolchain.cmake"]))
-  ignore(cmd(cmake+"cmake",["--build",out+"/obj","--parallel","4"]))
-  let so=out+"/lib/arm64-v8a/libloppia_activity.so"
-  ignore(cmd("cp",[out+"/obj/libloppia_activity.so",so]))
-  ignore(cmd(ndk+"/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-strip",["--strip-unneeded",so]))
-  ignore(cmd(tools+"aapt2",["compile","--dir","android/res","-o",out+"/resources.zip"]))
-  ignore(cmd(tools+"aapt2",["link","-I",platform,"--manifest","android/AndroidManifest.xml","-A",out+"/assets","-o",out+"/base.apk",out+"/resources.zip"]))
-  let archive=@shell.Cmd("zip",["-q","base.apk","lib/arm64-v8a/libloppia_activity.so"],cwd=out).output()
-  guard archive.exit_code()==0 else {fail(archive.stderr())}
-  ignore(cmd(tools+"zipalign",["-f","4",out+"/base.apk",out+"/aligned.apk"]))
-  let apk=out+"/MoonChat.apk"
-  ignore(cmd(tools+"apksigner",["sign","--ks",keystore,"--ks-pass","file:"+password,"--out",apk,out+"/aligned.apk"]))
-  ignore(cmd(tools+"apksigner",["verify",apk]))
-  guard !cmd("unzip",["-Z1",apk]).contains(".dex") else {fail("Unexpected DEX")}
+  if ip == "kq.vectie.cc" {
+    @fs.remove(out + "/assets/server.der", allow_missing=true)
+    @fs.write_file(out + "/assets/https-host", ip)
+  } else {
+    @fs.remove(out + "/assets/https-host", allow_missing=true)
+    ignore(
+      cmd("openssl", [
+        "x509",
+        "-in",
+        dir + "/tls.crt",
+        "-outform",
+        "DER",
+        "-out",
+        out + "/assets/server.der",
+      ]),
+    )
+  }
+  @fs.write_file(out + "/assets/host", ip)
+  let repo = @fs.realpath("android")
+  let lib = @fs.realpath("../loppia/native")
+  let cmake = sdk + "/cmake/3.22.1/bin/"
+  let ndk = sdk + "/ndk/27.2.12479018"
+  ignore(
+    cmd("env", [
+      "MOONBIT_NEW_NATIVE=0", "moon", "-C", repo, "build", "app", "--target", "native",
+      "--release",
+    ]),
+  )
+  let source = repo +
+    "/_build/native/release/build/vectie/moonchat_mobile/app/app.c"
+  ignore(
+    cmd(cmake + "cmake", [
+      "-S",
+      lib,
+      "-B",
+      out + "/obj",
+      "-G",
+      "Ninja",
+      "-DCMAKE_MAKE_PROGRAM=" + cmake + "ninja",
+      "-DANDROID_ABI=arm64-v8a",
+      "-DANDROID_PLATFORM=android-28",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DLOPPIA_NATIVE_ACTIVITY=ON",
+      "-DLOPPIA_APP_SOURCE=" + source,
+      "-DCMAKE_TOOLCHAIN_FILE=" + ndk + "/build/cmake/android.toolchain.cmake",
+    ]),
+  )
+  ignore(cmd(cmake + "cmake", ["--build", out + "/obj", "--parallel", "4"]))
+  let so = out + "/lib/arm64-v8a/libloppia_activity.so"
+  ignore(cmd("cp", [out + "/obj/libloppia_activity.so", so]))
+  ignore(
+    cmd(ndk + "/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-strip", [
+      "--strip-unneeded", so,
+    ]),
+  )
+  ignore(
+    cmd(tools + "aapt2", [
+      "compile",
+      "--dir",
+      "android/res",
+      "-o",
+      out + "/resources.zip",
+    ]),
+  )
+  ignore(
+    cmd(tools + "aapt2", [
+      "link",
+      "-I",
+      platform,
+      "--manifest",
+      "android/AndroidManifest.xml",
+      "-A",
+      out + "/assets",
+      "-o",
+      out + "/base.apk",
+      out + "/resources.zip",
+    ]),
+  )
+  let archive = @shell.Cmd(
+    "zip",
+    ["-q", "base.apk", "lib/arm64-v8a/libloppia_activity.so"],
+    cwd=out,
+  ).output()
+  guard archive.exit_code() == 0 else { fail(archive.stderr()) }
+  ignore(
+    cmd(tools + "zipalign", ["-f", "4", out + "/base.apk", out + "/aligned.apk"]),
+  )
+  let apk = out + "/MoonChat.apk"
+  ignore(
+    cmd(tools + "apksigner", [
+      "sign",
+      "--ks",
+      keystore,
+      "--ks-pass",
+      "file:" + password,
+      "--out",
+      apk,
+      out + "/aligned.apk",
+    ]),
+  )
+  ignore(cmd(tools + "apksigner", ["verify", apk]))
+  guard !cmd("unzip", ["-Z1", apk]).contains(".dex") else {
+    fail("Unexpected DEX")
+  }
   println(apk)
 }

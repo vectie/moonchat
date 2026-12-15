@@ -81,7 +81,7 @@ async fn Gate::claim(g : Gate, raw : String) -> Bool {
 }
 
 ///|
-async fn Gate::handle(g : Gate, stream : @tls.Tls) -> (Int32, String) {
+async fn Gate::handle(g : Gate, stream : &@io.Reader) -> (Int32, String) {
   let mut data = b""
   while data.find(b"\r\n\r\n") is None {
     guard data.length() < 8192 && stream.read_some(max_len=4096) is Some(chunk) else {
@@ -139,9 +139,33 @@ async fn Gate::handle(g : Gate, stream : @tls.Tls) -> (Int32, String) {
 }
 
 ///|
-async fn listen(g : Gate, address : String, port : String) -> Unit {
+async fn serve(g : Gate, reader : &@io.Reader, writer : &@io.Writer) -> Unit {
+  let (status, payload) = g.handle(reader) catch { _ => (400, "{}") }
+  let size = @utf8.encode(payload).length()
+  let phrase = if status == 200 { "OK" } else { "Rejected" }
+  writer.write(
+    "HTTP/1.1 " +
+    status.to_string() +
+    " " +
+    phrase +
+    "\r\nConnection: close\r\nCache-Control: no-store\r\nContent-Type: application/json\r\nContent-Length: " +
+    size.to_string() +
+    "\r\n\r\n" +
+    payload,
+  )
+}
+
+///|
+async fn listen(
+  g : Gate,
+  address : String,
+  port : String,
+  edge~ : Bool = false,
+) -> Unit {
   let addr = @socket.Addr::parse(address + ":" + port)
-  guard private_address(address) && !addr.is_ipv6() else {
+  guard private_address(address) &&
+    !addr.is_ipv6() &&
+    (!edge || address == "127.0.0.1") else {
     fail("A private IPv4 address is required")
   }
   let server = @socket.TcpServer(addr, reuse_addr=true)
@@ -153,6 +177,10 @@ async fn listen(g : Gate, address : String, port : String) -> Unit {
       return
     }
     @async.with_timeout(12000, () => {
+      if edge {
+        serve(g, socket, socket)
+        return
+      }
       let stream = @tls.Tls::server(
         socket,
         private_key_file=g.root + "/tls.key",
@@ -161,19 +189,7 @@ async fn listen(g : Gate, address : String, port : String) -> Unit {
         certificate_type=PEM,
       )
       defer stream.close()
-      let (status, payload) = g.handle(stream) catch { _ => (400, "{}") }
-      let size = @utf8.encode(payload).length()
-      let phrase = if status == 200 { "OK" } else { "Rejected" }
-      stream.write(
-        "HTTP/1.1 " +
-        status.to_string() +
-        " " +
-        phrase +
-        "\r\nConnection: close\r\nCache-Control: no-store\r\nContent-Type: application/json\r\nContent-Length: " +
-        size.to_string() +
-        "\r\n\r\n" +
-        payload,
-      )
+      serve(g, stream, stream)
       stream.shutdown()
     })
   })
@@ -181,6 +197,22 @@ async fn listen(g : Gate, address : String, port : String) -> Unit {
 
 ///|
 async fn main {
+  if @env.args() is [_, root, "--sync"] && root.has_prefix("/") {
+    let input = @json.parse(
+      @stdio.stdin.read_all().text(),
+      reject_duplicate_keys=true,
+    )
+    println(@bus.mirror_exchange(root, input).stringify())
+    return
+  }
+  if @env.args() is [_, root, "--edge"] && root.has_prefix("/") {
+    guard @fs.exists(root + "/device.sha") || @fs.exists(root + "/pairing.txt") else {
+      fail("Provision the paired device digest or a single-use ticket first")
+    }
+    let gate : Gate = { root, reset: 0UL, attempts: 0, pairing: false, }
+    listen(gate, "127.0.0.1", "18644", edge=true)
+    return
+  }
   guard @env.args() is [_, root, port, .. addresses] &&
     !addresses.is_empty() &&
     root.has_prefix("/") else {

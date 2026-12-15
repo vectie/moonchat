@@ -140,14 +140,19 @@ pub fn Model::view(
       label(
         commands,
         box(x, y + 129, width, 52),
-        "通过局域网或 USB 转发连接，输入 Mac 上的一次性配对码。",
+        if self.host == public_host {
+          public_host
+        } else {
+          "输入 Mac 上的一次性配对码。"
+        },
         14,
         muted,
         false,
         lines=2,
       )
-      for i in 0..<2 {
-        let yy = y + 195 + i.to_double() * 91
+      let start = if self.host == public_host { 1 } else { 0 }
+      for i in start..<2 {
+        let yy = y + 195 + (i - start).to_double() * 91
         label(
           commands,
           box(x, yy, width, 22),
@@ -180,7 +185,7 @@ pub fn Model::view(
         actions.push((field, Edit(i)))
       }
       control(
-        box(x, y + 385, width, 48),
+        box(x, y + 385 - start.to_double() * 91, width, 48),
         if self.busy {
           "连接中…"
         } else {
@@ -191,7 +196,7 @@ pub fn Model::view(
       )
       label(
         commands,
-        box(x, y + 442, width, 52),
+        box(x, y + 442 - start.to_double() * 91, width, 52),
         self.warning,
         14,
         0xFFB04327U,

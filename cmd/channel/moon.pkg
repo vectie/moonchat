@@ -1,5 +1,6 @@
 import {
   "moonbitlang/async/stdio",
+  "moonbitlang/async/shell",
   "moonbitlang/core/json",
   "moonbitlang/core/env",
   "vectie/moonchat/channel" @bus,

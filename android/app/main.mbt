@@ -4,7 +4,16 @@ fn apply(effect : @inbox.Effect) -> Unit {
     Save(key, value) => @activity.put(key, value)
     Cache(data) => ignore(@activity.write_file(b"inbox.json", data))
     Query(tag, host, packet) =>
-      @activity.exchange(tag, @utf8.encode(host), 18643, packet)
+      @activity.exchange(
+        tag,
+        @utf8.encode(host),
+        if host == @inbox.public_host {
+          443
+        } else {
+          18643
+        },
+        packet,
+      )
     Editor(tag, label, value, secret) =>
       @activity.edit(tag, label, value, secret)
     Alarm(delay) => @activity.alarm(delay)
@@ -29,10 +38,12 @@ fn start() -> @inbox.Model {
     key
   }
   let previous = @activity.load("host")
-  let address = if previous != "" {
+  let bundled = @utf8.decode_lossy(@activity.asset(b"host"))
+  let address = if bundled != @inbox.public_host &&
+    @inbox.private_host(previous) {
     previous
   } else {
-    @utf8.decode_lossy(@activity.asset(b"host"))
+    bundled
   }
   @inbox.model(
     address,

@@ -59,3 +59,9 @@ Targeted workflow verifiers live under `scripts/`:
 - **Schema alignment**: `flow_adapter/schema_alignment_wbtest.mbt` checks alignment between runtime DTOs, `schemas/*.schema.json`, and the pinned MoonLib `moonsuite-conversation.v2` contract. Keep both JSON Schemas and whitebox tests in sync when evolving contract fields.
 - **No standalone app**: Do not add a Rabbita desktop UI or `/apps/moonchat` entrypoint. Ordinary user journeys belong to producing and receiving host products (MoonFind, MoonBook, MoonTown) and are qualified under [UI-to-UI Use Cases](../qualification/UI_TO_UI_USE_CASES.md).
 - **Uninstall preservation**: Changes to workspace storage layout must preserve user review evidence as required by [UNINSTALL.md](../../UNINSTALL.md).
+
+## 2026-12-15 · Android public channel
+
+- A saved 0.3 LAN address must not override a signed public build. Do not try the handset loopback first. Public builds use the exact HTTPS host in the APK and port 443. Keep the device token and app signature across upgrades.
+- The public edge is a durable per-owner replica. Use Nginx for TLS and the loopback-only `--edge` mode. Private async TLS is test-only. The restricted SSH command accepts channel envelopes only. The device API cannot upload inventories. After changing the MoonFish virtual host, check the MoonChat include and both authentication boundaries.
+- The Mac launch job now watches messages and pulls owner replies periodically. A clean idle exit is expected. Check the last exit code and compare IDs before troubleshooting the phone. See `docs/PRIVATE_CHANNEL.md`.

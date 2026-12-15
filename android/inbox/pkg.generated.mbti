@@ -14,6 +14,8 @@ pub fn model(String, String, Bool, String, String) -> Model
 
 pub fn private_host(String) -> Bool
 
+pub let public_host : String
+
 pub fn timeline(String) -> Array[Post] raise
 
 // Errors

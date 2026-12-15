@@ -41,7 +41,7 @@ test "bounded LAN host, legacy timestamps, silent first sync and no notification
     .step(Response(3, second), 1797327834000, "")
     .any(op => op is Notice(_, _)),
   )
-  ignore(state.step(Response(13, b""), 0, ""))
+  ignore(state.step(Response(3, b""), 0, ""))
   assert_eq(state.rows[0].body, "研究讨论")
 }
 
@@ -52,10 +52,63 @@ test "retry retains identity and draft, success clears both" {
   ignore(state.step(Edited(2, "再确认一下"), 0, ""))
   ignore(state.step(Send, 0, "first"))
   let request = state.pending
-  ignore(state.step(Response(12, b""), 0, ""))
+  ignore(state.step(Response(2, b""), 0, ""))
   ignore(state.step(Send, 0, "second"))
   assert_eq(state.pending, request)
   ignore(state.step(Response(2, b"HTTP/1.1 200 OK\r\n\r\n{}"), 0, ""))
   assert_false(state.options.contains("draft.id"))
   assert_false(state.options.contains("nonce.id"))
+}
+
+///|
+test "public build connects directly, keeps pairing offline and never forwards to loopback" {
+  let state = model(public_host, hex(Bytes::make(32, 3)), true, "[]", "{}")
+  let effects = state.step(Start, 0, "")
+  assert_true(
+    effects.any(op => {
+      op is Query(3, "kq.vectie.cc", payload) &&
+      @utf8.decode_lossy(payload).has_prefix(
+        "GET /moonchat/v1/messages HTTP/1.1\r\nHost: kq.vectie.cc\r\n",
+      )
+    }),
+  )
+  assert_false(effects.any(op => op is Query(_, "127.0.0.1", _)))
+  let retry = state.step(Response(3, b""), 0, "")
+  assert_false(retry.any(op => op is Query(_, _, _)))
+  assert_false(state.busy)
+  assert_true(state.pair)
+  ignore(state.step(Edited(0, "192.168.1.1"), 0, ""))
+  assert_eq(state.host, public_host)
+  ignore(state.step(Select("thread"), 0, ""))
+  ignore(state.step(Edited(2, "追问"), 0, ""))
+  let send = state.step(Send, 0, "first-nonce")
+  assert_true(
+    send.any(op => {
+      op is Query(2, "kq.vectie.cc", raw) &&
+      @utf8.decode_lossy(raw).has_prefix("POST /moonchat/v1/reply HTTP/1.1\r\n")
+    }),
+  )
+  let forged = model(
+    "kq.vectie.cc.attacker.test",
+    state.token,
+    true,
+    "[]",
+    "{}",
+  )
+  assert_false(forged.step(Start, 0, "").any(op => op is Query(_, _, _)))
+}
+
+///|
+test "public pairing uses only the ticket until authenticated" {
+  let state = model(public_host, hex(Bytes::make(32, 6)), false, "[]", "{}")
+  ignore(state.step(Edited(1, "1234567890ab"), 0, ""))
+  assert_true(
+    state
+    .step(Connect, 0, "")
+    .any(op => {
+      op is Query(1, "kq.vectie.cc", data) &&
+      @utf8.decode_lossy(data).has_prefix("POST /moonchat/v1/pair HTTP/1.1\r\n") &&
+      !@utf8.decode_lossy(data).contains("Authorization:")
+    }),
+  )
 }

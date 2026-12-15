@@ -115,6 +115,9 @@ pub fn hex(bytes : Bytes) -> String {
 }
 
 ///|
+pub let public_host : String = "kq.vectie.cc"
+
+///|
 pub fn private_host(host : String) -> Bool {
   let parts = host.split(".").collect()
   if parts.length() != 4 {
@@ -232,14 +235,18 @@ fn Model::fetch(
   tag : Int32,
   body : String,
 ) -> Unit {
-  guard self.token.length() == 64 && private_host(self.host) else {
-    self.warning = "请核对局域网地址和设备标识"
+  let public_net = self.host == public_host
+  guard self.token.length() == 64 &&
+    self.token.iter().all(c => c is ('0'..<='9' | 'a'..<='f')) &&
+    (public_net || private_host(self.host)) else {
+    self.warning = "请核对地址和设备标识"
     return
   }
+  let prefix = if public_net { "/moonchat/v1" } else { "" }
   let first = match tag {
-    1 => "POST /pair"
-    2 => "POST /reply"
-    _ => "GET /messages"
+    1 => "POST " + prefix + "/pair"
+    2 => "POST " + prefix + "/reply"
+    _ => "GET " + prefix + "/messages"
   }
   let auth = if tag == 1 {
     ""
@@ -249,7 +256,8 @@ fn Model::fetch(
   let data = first +
     " HTTP/1.1\r\nHost: " +
     self.host +
-    ":18643\r\nConnection: close\r\n" +
+    (if public_net { "" } else { ":18643" }) +
+    "\r\nConnection: close\r\n" +
     auth +
     "Content-Type: application/json\r\nContent-Length: " +
     @utf8.encode(body).length().to_string() +
@@ -257,7 +265,7 @@ fn Model::fetch(
     body
   self.busy = true
   self.pending = @utf8.encode(data)
-  ops.push(Query(tag, "127.0.0.1", self.pending))
+  ops.push(Query(tag, self.host, self.pending))
 }
 
 ///|
@@ -268,13 +276,9 @@ fn Model::receive(
   raw : Bytes,
   now : Double,
 ) -> Unit {
-  if raw.length() == 0 && tag < 10 {
-    ops.push(Query(tag + 10, self.host, self.pending))
-    return
-  }
   self.busy = false
   self.pending = b""
-  let step = tag % 10
+  let step = tag
   let text = @utf8.decode_lossy(raw)
   guard text.split_once("\r\n\r\n") is Some((headers, body)) else {
     self.warning = if self.setup {
@@ -397,7 +401,10 @@ pub fn Model::step(
       self.source = false
     }
     Evidence => self.source = !self.source
-    Edit(0) => ops.push(Editor(0, "Mac 地址", self.host, false))
+    Edit(0) =>
+      if self.host != public_host {
+        ops.push(Editor(0, "Mac 地址", self.host, false))
+      }
     Edit(1) => ops.push(Editor(1, "一次性配对码", self.code, true))
     Edit(_) =>
       if !self.busy {
@@ -410,7 +417,10 @@ pub fn Model::step(
           ),
         )
       }
-    Edited(0, s) => self.host = s.trim().to_owned()
+    Edited(0, s) =>
+      if self.host != public_host && private_host(s.trim().to_owned()) {
+        self.host = s.trim().to_owned()
+      }
     Edited(1, s) => self.code = s.trim().to_owned()
     Edited(_, s) => {
       let value = s.trim().to_owned()
