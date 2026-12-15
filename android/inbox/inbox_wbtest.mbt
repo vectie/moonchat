@@ -112,3 +112,38 @@ test "public pairing uses only the ticket until authenticated" {
     }),
   )
 }
+
+///|
+test "background subscription renews, never blocks a reply and does not deliver stale content" {
+  let state = model(public_host, hex(Bytes::make(32, 5)), true, "[]", "{}")
+  let snapshot = b"HTTP/1.1 200 OK\r\n\r\n[]"
+  let signal = b"HTTP/1.1 200 OK\r\n\r\n{}"
+  let quiet = b"HTTP/1.1 204 No Content\r\n\r\n"
+  ignore(state.step(Start, 0, ""))
+  let sub = state.step(Response(3, snapshot), 0, "")
+  assert_true(
+    sub.any(op => {
+      op is Query(4, "kq.vectie.cc", data) &&
+      @utf8.decode_lossy(data).contains("GET /moonchat/v1/watch HTTP/1.1") &&
+      @utf8.decode_lossy(data).contains("X-MoonChat-Count: 0\r\n")
+    }),
+  )
+  assert_true(state.watching && !state.busy)
+  assert_true(state.step(Snooze, 0, "").is_empty())
+  assert_true(state.step(Response(4, quiet), 0, "") is [Query(4, _, _)])
+  assert_true(state.step(Response(4, signal), 0, "") is [Query(3, _, _)])
+  ignore(state.step(Response(3, snapshot), 0, ""))
+  ignore(state.step(Select("post"), 0, ""))
+  ignore(state.step(Edited(2, "hello"), 0, ""))
+  assert_true(state.step(Send, 0, "nonce1234").any(op => op is Query(2, _, _)))
+  let sending = state.pending
+  assert_true(state.step(Response(4, signal), 0, "").is_empty())
+  assert_true(state.busy && state.pending == sending && !state.watching)
+  ignore(state.step(Response(2, signal), 0, ""))
+  ignore(state.step(Response(3, snapshot), 0, ""))
+  assert_true(state.watching && !state.busy)
+  assert_true(state.step(Response(4, b""), 0, "") is [Alarm(2000)])
+  assert_true(state.step(Poll, 0, "").any(op => op is Query(3, _, _)))
+  assert_true(state.step(Response(3, b""), 0, "").any(op => op is Alarm(4000)))
+  assert_false(state.watching)
+}

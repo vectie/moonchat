@@ -189,6 +189,8 @@ pub(all) struct Model {
   mut limit : Double
   mut warning : String
   mut busy : Bool
+  mut watching : Bool
+  mut retry_ms : Int32
   mut foreground : Bool
   mut pending : Bytes
   mut last : String
@@ -221,6 +223,8 @@ pub fn model(
     limit: 0,
     warning: "",
     busy: false,
+    watching: false,
+    retry_ms: 2000,
     foreground: true,
     pending: b"",
     last: options.get("sync").unwrap_or(""),
@@ -246,6 +250,7 @@ fn Model::fetch(
   let first = match tag {
     1 => "POST " + prefix + "/pair"
     2 => "POST " + prefix + "/reply"
+    4 => "GET " + prefix + "/watch"
     _ => "GET " + prefix + "/messages"
   }
   let auth = if tag == 1 {
@@ -259,13 +264,58 @@ fn Model::fetch(
     (if public_net { "" } else { ":18643" }) +
     "\r\nConnection: close\r\n" +
     auth +
+    (if tag == 4 {
+      "X-MoonChat-Count: " + self.rows.length().to_string() + "\r\n"
+    } else {
+      ""
+    }) +
     "Content-Type: application/json\r\nContent-Length: " +
     @utf8.encode(body).length().to_string() +
     "\r\n\r\n" +
     body
-  self.busy = true
-  self.pending = @utf8.encode(data)
-  ops.push(Query(tag, self.host, self.pending))
+  let packet = @utf8.encode(data)
+  if tag == 4 {
+    self.watching = true
+  } else {
+    self.busy = true
+    self.pending = packet
+  }
+  ops.push(Query(tag, self.host, packet))
+}
+
+///|
+fn Model::subscribe(self : Model, ops : Array[Effect]) -> Unit {
+  if self.host == public_host &&
+    self.pair &&
+    !self.setup &&
+    !self.busy &&
+    !self.watching {
+    self.fetch(ops, 4, "")
+  }
+}
+
+///|
+fn Model::retry(self : Model, ops : Array[Effect]) -> Unit {
+  if self.host == public_host && self.pair && !self.setup {
+    ops.push(Alarm(self.retry_ms))
+    self.retry_ms = (self.retry_ms * 2).min(60000)
+  }
+}
+
+///|
+/// A watch never owns the UI's request slot. During a concurrent reply or
+/// refresh, the next snapshot will recheck the count before waiting again.
+fn Model::wake(self : Model, ops : Array[Effect], raw : Bytes) -> Unit {
+  self.watching = false
+  guard self.pair && !self.setup && !self.busy else { return }
+  if raw.has_prefix(b"HTTP/1.1 204 ") {
+    self.retry_ms = 2000
+    self.subscribe(ops)
+  } else if raw.has_prefix(b"HTTP/1.1 200 ") || raw.has_prefix(b"HTTP/1.1 401 ") {
+    self.fetch(ops, 3, "")
+  } else {
+    self.retry(ops)
+  }
 }
 
 ///|
@@ -341,6 +391,7 @@ fn Model::receive(
     self.last = clock(now)
     self.options["sync"] = self.last
     ops.push(Cache(@utf8.encode(body.to_owned())))
+    self.subscribe(ops)
   }
 }
 
@@ -356,7 +407,10 @@ pub fn Model::step(
   let draft = "draft." + thread
   match msg {
     Start | Poll => {
-      self.foreground = msg is Start || self.foreground
+      if msg is Start {
+        self.foreground = true
+        self.retry_ms = 2000
+      }
       if !self.busy && !self.setup && self.pair {
         self.fetch(ops, 3, "")
       }
@@ -372,6 +426,7 @@ pub fn Model::step(
         self.setup = false
         self.warning = ""
         self.host = self.options.get("host").unwrap_or(self.host)
+        self.subscribe(ops)
       } else if !thread.is_empty() {
         self.selected = ""
         self.offset = 0
@@ -462,7 +517,16 @@ pub fn Model::step(
         }
       }
     Scroll(dy) => self.offset = (self.offset + dy).clamp(min=0, max=self.limit)
-    Response(tag, bytes) => self.receive(ops, tag, bytes, now)
+    Response(4, bytes) => {
+      self.wake(ops, bytes)
+      return ops
+    }
+    Response(tag, bytes) => {
+      self.receive(ops, tag, bytes, now)
+      if !self.busy && !self.watching && !self.warning.is_empty() {
+        self.retry(ops)
+      }
+    }
   }
   if !self.selected.is_empty() {
     for post in self.rows {
@@ -474,7 +538,7 @@ pub fn Model::step(
   if msg is (Edited(_, _) | Mute | Select(_) | Send | Response(_, _) | Back) {
     ops.push(Save("preferences", ToJson::to_json(self.options).stringify()))
   }
-  if msg is (Start | Snooze | Poll | Connect) {
+  if self.host != public_host && msg is (Start | Snooze | Poll | Connect) {
     ops.push(Alarm(if self.foreground { 45000 } else { 900000 }))
   }
   ops

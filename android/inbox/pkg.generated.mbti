@@ -46,6 +46,8 @@ pub(all) struct Model {
   mut limit : Double
   mut warning : String
   mut busy : Bool
+  mut watching : Bool
+  mut retry_ms : Int32
   mut foreground : Bool
   mut pending : Bytes
   mut last : String

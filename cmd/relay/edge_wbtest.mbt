@@ -52,3 +52,34 @@ async test "edge authenticates the original device across a restart and replays 
   )
   @fs.rmdir(root, recursive=true)
 }
+
+///|
+async test "wake only for a new envelope and close idle waits, including an upload before subscribing" {
+  let root = "/tmp/moonchat-watch-" + @env.now().to_string()
+  @fs.mkdir(root, permission=0o700)
+  defer @fs.rmdir(root, recursive=true)
+  let gate : Gate = { root, reset: 0UL, attempts: 0, pairing: false, }
+  assert_eq(exercise(gate, "GET /watch", "", ""), (401, "{}"))
+  let token = hash("watch fixture")
+  @fs.write_file(root + "/device.sha", hash(token), permission=0o600)
+  assert_eq(exercise(gate, "GET /watch", token, ""), (400, "{}"))
+  assert_false(changed(root, 0, 60))
+  @async.with_task_group(group => {
+    group.spawn_bg(() => {
+      @async.sleep(100)
+      ignore(
+        @bus.publish(
+          root, "lab", "test", "one", "hello", "from mirror", "fixture",
+        ),
+      )
+    })
+    assert_true(changed(root, 0, 2500))
+  })
+  let request = "GET /watch HTTP/1.1\r\nAuthorization: Bearer " +
+    token +
+    "\r\nX-MoonChat-Count: 0\r\n\r\n"
+  let stream = @io.MemoryReader(writer => writer.write(request))
+  defer stream.close()
+  assert_eq(@async.with_timeout(500, () => gate.handle(stream)), (200, "{}"))
+  assert_false(changed(root, 1, 60))
+}

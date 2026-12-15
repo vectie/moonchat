@@ -81,6 +81,25 @@ async fn Gate::claim(g : Gate, raw : String) -> Bool {
 }
 
 ///|
+/// The mirror only appends envelopes. Subscribe before counting so a delivery
+/// between the initial fetch and this request is also signalled.
+async fn changed(root : String, count : Int32, wait_ms : Int32) -> Bool {
+  let path = root + "/messages"
+  @fs.mkdir(path, permission=0o700, recursive=true, allow_exist=true)
+  let watcher = @fs.Watcher(path, ignored_paths=p => !p.has_suffix(".json"))
+  defer watcher.close()
+  let signal = @async.with_timeout_opt(wait_ms, () => {
+    while @fs.readdir(path)
+          .filter(p => p.length() == 69 && p.has_suffix(".json"))
+          .length() ==
+          count {
+      watcher.wait_any()
+    }
+  })
+  signal is Some(_)
+}
+
+///|
 async fn Gate::handle(g : Gate, stream : &@io.Reader) -> (Int32, String) {
   let mut data = b""
   while data.find(b"\r\n\r\n") is None {
@@ -123,6 +142,19 @@ async fn Gate::handle(g : Gate, stream : &@io.Reader) -> (Int32, String) {
   if route == "GET /messages HTTP/1.1" {
     return (200, Json::array(@bus.timeline(g.root)).stringify())
   }
+  if route == "GET /watch HTTP/1.1" {
+    guard fields.get("x-moonchat-count") is Some(raw) &&
+      raw.length() is (1..<=9) &&
+      raw.iter().all(c => c is ('0'..<='9')) else {
+      return (400, "{}")
+    }
+    // Never deliver content on a held connection. The subsequent read must
+    // pass the current device check, even if the pairing changed mid-wait.
+    if changed(g.root, @string.parse_int(raw), 50000) {
+      return (200, "{}")
+    }
+    return (204, "")
+  }
   if route == "POST /reply HTTP/1.1" {
     guard @json.parse(@utf8.decode(body), reject_duplicate_keys=true)
       is {
@@ -142,15 +174,24 @@ async fn Gate::handle(g : Gate, stream : &@io.Reader) -> (Int32, String) {
 async fn serve(g : Gate, reader : &@io.Reader, writer : &@io.Writer) -> Unit {
   let (status, payload) = g.handle(reader) catch { _ => (400, "{}") }
   let size = @utf8.encode(payload).length()
-  let phrase = if status == 200 { "OK" } else { "Rejected" }
+  let phrase = match status {
+    200 => "OK"
+    204 => "No Content"
+    _ => "Rejected"
+  }
+  let length = if status == 204 {
+    ""
+  } else {
+    "Content-Length: " + size.to_string() + "\r\n"
+  }
   writer.write(
     "HTTP/1.1 " +
     status.to_string() +
     " " +
     phrase +
-    "\r\nConnection: close\r\nCache-Control: no-store\r\nContent-Type: application/json\r\nContent-Length: " +
-    size.to_string() +
-    "\r\n\r\n" +
+    "\r\nConnection: close\r\nCache-Control: no-store\r\nContent-Type: application/json\r\n" +
+    length +
+    "\r\n" +
     payload,
   )
 }
@@ -176,7 +217,7 @@ async fn listen(
       private_address(ip.to_owned()) else {
       return
     }
-    @async.with_timeout(12000, () => {
+    @async.with_timeout(if edge { 56000 } else { 12000 }, () => {
       if edge {
         serve(g, socket, socket)
         return

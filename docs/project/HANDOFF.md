@@ -65,3 +65,8 @@ Targeted workflow verifiers live under `scripts/`:
 - A saved 0.3 LAN address must not override a signed public build. Do not try the handset loopback first. Public builds use the exact HTTPS host in the APK and port 443. Keep the device token and app signature across upgrades.
 - The public edge is a durable per-owner replica. Use Nginx for TLS and the loopback-only `--edge` mode. Private async TLS is test-only. The restricted SSH command accepts channel envelopes only. The device API cannot upload inventories. After changing the MoonFish virtual host, check the MoonChat include and both authentication boundaries.
 - The Mac launch job now watches messages and pulls owner replies periodically. A clean idle exit is expected. Check the last exit code and compare IDs before troubleshooting the phone. See `docs/PRIVATE_CHANNEL.md`.
+
+## 2026-12-15 · Mobile subscription
+
+- Upgrade the edge and the Nginx include before the 0.5.0 APK. Forward X-MoonChat-Count and keep the timeout above the 50-second watch window. The count assumes the complete append-only timeline. A filtered or paginated inbox needs a separate cursor.
+- An idle 204 is expected. On STEPX Neo a 499 appeared about five seconds after Home and screen sleep with the process still present. Test network delivery while locked and after process removal before claiming system push. An immediate fetch on resume can conceal the interruption. See the timestamped tests and vendor contact in `docs/PRIVATE_CHANNEL.md`.

@@ -13,6 +13,7 @@ fn apply(effect : @inbox.Effect) -> Unit {
           18643
         },
         packet,
+        read_timeout_ms=if tag == 4 { 65000 } else { 12000 },
       )
     Editor(tag, label, value, secret) =>
       @activity.edit(tag, label, value, secret)
