@@ -2,7 +2,7 @@
 
 MoonChat is a portable conversation-review contract pack built in MoonBit (`vectie/moonchat`). It consumes MoonLib's shared `moonsuite-conversation.v2` identity contract and adds a deterministic review overlay for questions, objections, proposals, required human decisions, and append-only event evidence.
 
-MoonChat is neither a standalone chat application nor an agent runtime. Ownership boundaries, capability status, and promotion rules live in the [Product Contract](PRODUCT_CONTRACT.md) and [Responsibility and Testability](RESPONSIBILITY_AND_TESTABILITY.md).
+The [private channel](PRIVATE_CHANNEL.md) is a sibling of the review library. The MoonBit relay accepts a paired device, and the Loppia application renders the owner's threads. Neither code path can promote a message to a review receipt. Ownership boundaries and promotion rules live in the [Product Contract](PRODUCT_CONTRACT.md) and [Responsibility and Testability](RESPONSIBILITY_AND_TESTABILITY.md).
 
 ## Package and Directory Structure
 
@@ -28,7 +28,7 @@ MoonChat is neither a standalone chat application nor an agent runtime. Ownershi
 
 - **MoonLib** owns `moonsuite-conversation.v2` and shared `@moonsuite` layout resolution. MoonChat imports `vectie/moonlib` without forking its base DTOs or concatenating product paths manually.
 - **Authority separation**: Per [conversation-review-authority.md](../policies/conversation-review-authority.md), `moonchat/conversation.review.record@0.1.0` requires only `workspace-mutation` authority. Agent participants may ask questions, object, and propose, while only named human participants can sign decision receipts. Unanimous human approvals are required before the adapter emits `accepted-knowledge`.
-- **External product boundaries**: MoonClaw executes agents and models, MoonDesk renders desktop projections, MoonTown coordinates host collaboration, MoonFind drives stakeholder review workflows, and MoonBook owns durable accepted book truth and closure checks. MoonChat has no UI framework dependency, no model-provider dependency, and no `/apps/moonchat` surface.
+- **External product boundaries**: MoonClaw executes agents and models, MoonDesk renders desktop projections, MoonTown coordinates host collaboration, MoonFind drives stakeholder review workflows, and MoonBook owns durable accepted book truth and closure checks. The review module has no UI framework dependency, no model-provider dependency, and no `/apps/moonchat` surface.
 
 ## Canonical Interfaces
 

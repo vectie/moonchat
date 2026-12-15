@@ -1,5 +1,9 @@
 # MoonChat Engineering Handoff
 
+## 2026-12-15 · Private channel
+
+The [phone build](../PRIVATE_CHANNEL.md) consumes the adjacent Loppia checkout through its own MoonBit workspace. Keep the signing key, pinned TLS identity and package stable across upgrades. Read old millisecond strings as well as numbers. Use a separate store for emulator tests so the test client cannot consume the owner's ticket. Wait for launchd to finish unloading the old relay before bootstrapping its replacement.
+
 This document records the active entry points, verification commands, and operational constraints for working in `vectie/moonchat`.
 
 ## Entry Points

@@ -1,0 +1,51 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+async fn check(tool : String,args : Array[String]) -> String {
+  let out=@shell.Cmd(tool,args[:]).output()
+  guard out.exit_code()==0 else {fail(tool+" "+out.stderr())}
+  out.stdout().trim().to_owned()
+}
+
+///|
+/// Keep TLS and device identity across updates. Do not start a public listener.
+async fn main {
+  guard @env.args() is [_,op] && op is ("install"|"remove") else {fail("relay.mbtx install | remove")}
+  let home=@env.get_env_var("HOME").unwrap()
+  let dir=home+"/.moonsuite/products/moonchat/town"
+  let name="com.vectie.moonchat.private"
+  let target=home+"/Library/LaunchAgents/"+name+".plist"
+  let domain="gui/"+check("id",["-u"])
+  let label=domain+"/"+name
+  if op=="install" {
+    for file in ["tls.key","tls.crt"] {guard @fs.exists(dir+"/"+file) else {fail("Build the phone APK first")}}
+    @fs.chmod(dir,0o700)
+    ignore(check("install",["-m","700","_build/native/debug/build/cmd/channel/channel.exe",dir+"/channel"]))
+    ignore(check("install",["-m","700","_build/native/debug/build/cmd/relay/relay.exe",dir+"/relay"]))
+    let address=@fs.read_file("_build/native-mobile/assets/host").text()
+    let cfg : Json={"Label":name,"ProgramArguments":[dir+"/relay",dir,"18643","127.0.0.1",address],"KeepAlive":true,"RunAtLoad":true,"WorkingDirectory":dir,"StandardErrorPath":dir+"/relay.log"}
+    @fs.write_file(dir+"/relay.json",cfg.stringify(),permission=0o600)
+    ignore(check("plutil",["-convert","xml1","-o",target,dir+"/relay.json"]))
+    @fs.chmod(target,0o600)
+  }
+  if @shell.Cmd("launchctl",["print",label]).output().exit_code()==0 {
+    ignore(check("launchctl",["bootout",label]))
+  }
+  if op=="install" {
+    for attempt in 0..<10 {
+      let started=@shell.Cmd("launchctl",["bootstrap",domain,target]).output()
+      if started.exit_code()==0 {break}
+      if attempt==9 {fail(started.stderr())}
+      @async.sleep(300)
+    }
+    ignore(check("launchctl",["print",label]))
+  }
+  else {@fs.remove(target,allow_missing=true)}
+}

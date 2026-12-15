@@ -1,0 +1,88 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonchat_mobile/inbox"
+
+import {
+  "vectie/loppia",
+}
+
+// Values
+pub fn clock(Double) -> String
+
+pub fn hex(Bytes) -> String
+
+pub fn model(String, String, Bool, String, String) -> Model
+
+pub fn private_host(String) -> Bool
+
+pub fn timeline(String) -> Array[Post] raise
+
+// Errors
+
+// Types and methods
+pub(all) enum Effect {
+  Save(String, String)
+  Cache(Bytes)
+  Query(Int32, String, Bytes)
+  Editor(Int32, String, String, Bool)
+  Alarm(Int32)
+  Notice(Int32, String)
+  Permission
+  Finish
+}
+
+pub(all) struct Model {
+  mut rows : Array[Post]
+  mut host : String
+  token : String
+  mut pair : Bool
+  mut setup : Bool
+  mut code : String
+  mut channel : String
+  mut selected : String
+  mut source : Bool
+  mut offset : Double
+  mut limit : Double
+  mut warning : String
+  mut busy : Bool
+  mut foreground : Bool
+  mut pending : Bytes
+  mut last : String
+  options : Map[String, String]
+}
+pub fn Model::step(Self, Msg, Double, String) -> Array[Effect]
+pub fn Model::view(Self, (String, Double, Double, Int32) -> Int32) -> @loppia.View[Msg]
+
+pub(all) enum Msg {
+  Start
+  Snooze
+  Poll
+  Back
+  Settings
+  Tab(String)
+  Select(String)
+  Evidence
+  Refresh
+  Edit(Int32)
+  Edited(Int32, String)
+  Connect
+  Send
+  Mute
+  Scroll(Double)
+  Response(Int32, Bytes)
+}
+
+pub(all) struct Post {
+  id : String
+  room : String
+  thread : String
+  title : String
+  body : String
+  author : String
+  source : String
+  stamp : Double
+  alert : Bool
+}
+
+// Type aliases
+
+// Traits

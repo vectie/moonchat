@@ -1,0 +1,8 @@
+<resources>
+  <style name="Phone" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:windowBackground">#F5F6FA</item>
+    <item name="android:colorAccent">#433993</item>
+  </style>
+</resources>

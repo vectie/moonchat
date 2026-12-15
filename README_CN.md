@@ -2,7 +2,8 @@
 
 [English](README.md)
 
-> **可移植审阅契约包，定位清晰，既非聊天应用，也非代理运行时。**
+> **私人消息频道与可移植审阅记录。**
+> [Loppia 手机版、配对和本地服务](docs/PRIVATE_CHANNEL.md)
 > 权责边界与权威归属见 [产品契约](docs/PRODUCT_CONTRACT.md)。
 
 MoonChat 将可审阅的对话沉淀为可移植、仅追加的证据记录。它复用 MoonLib 维护的 `moonsuite-conversation.v2` 基础标识契约，只叠加审阅所需的语义层：提问、异议、提案、必需决议与实名人工回执。

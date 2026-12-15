@@ -1,8 +1,8 @@
 # MoonChat product contract
 
-Class: library/functionality
-Maturity: native v1 capability. Consumer wiring remains product-owned
-Last reviewed: 2026-07-31
+Class: personal messaging and review library
+Maturity: private Android pilot and native review v1
+Last reviewed: 2026-12-15
 
 ## Outcome
 
@@ -13,7 +13,7 @@ runtime.
 ## Ownership
 
 MoonLib continues to own the base `moonsuite-conversation.v2` contract.
-MoonChat owns only the overlay required to review a source artifact:
+MoonChat owns the private channel and the overlay required to review a source artifact:
 participant and turn bindings, questions, objections, proposals, decision
 requirements, named-human receipts, immutable event evidence and the projected
 review status.
@@ -34,13 +34,12 @@ does not call any of them and does not need its own Rabbita application.
 | MoonFlow v2 execute/reconcile/health adapter | available |
 | MoonFind stakeholder-review consumption | intended integration |
 | MoonBook closure/import consumption | intended integration |
-| Standalone chat application | excluded |
+| Single-owner private channel, HTTPS relay and Loppia Android inbox | [available for local testing](PRIVATE_CHANNEL.md) |
 | Agent or model runtime | excluded |
 
 Conformance: **L1 structured** as a portable callable review capability.
-MoonChat has no false standalone L2 application claim: its ordinary-user
-journey is projected by the producing and receiving applications and must be
-qualified there.
+The handset has a separate acceptance path. Opening or replying to a message
+never supplies a named reviewer's approval.
 
 ## Canonical identities
 

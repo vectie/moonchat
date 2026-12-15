@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/async/stdio",
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+  "vectie/moonchat/channel" @bus,
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

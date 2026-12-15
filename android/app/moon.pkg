@@ -1,0 +1,11 @@
+import {
+  "vectie/loppia",
+  "vectie/loppia/native",
+  "vectie/loppia/native/activity",
+  "vectie/moonchat_mobile/inbox",
+  "moonbitlang/core/encoding/utf8",
+}
+
+pkgtype(kind: "foreign_library")
+
+supported_targets = "native"

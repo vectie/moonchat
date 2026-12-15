@@ -2,7 +2,8 @@
 
 [中文文档](README_CN.md)
 
-> **Portable review-contract pack · not a chat application or agent runtime.**
+> **Private message channels and portable review records.**
+> [Android app, local relay and pairing](docs/PRIVATE_CHANNEL.md)
 > Read the [product contract](docs/PRODUCT_CONTRACT.md) for the authority and
 > ownership boundary.
 
@@ -25,6 +26,7 @@ receipt from its named human reviewer.
 
 MoonChat owns:
 
+- personal channels, threaded questions, change notices and the Loppia mobile inbox
 - product identity for `moonchat`
 - shared MoonSuite state, service, cache, temp, and accepted-output paths
 - the versioned conversation-review bundle and record contracts

@@ -1,0 +1,206 @@
+///|
+priv struct Gate {
+  root : String
+  mut reset : UInt64
+  mut attempts : Int32
+  mut pairing : Bool
+}
+
+///|
+fn private_address(address : String) -> Bool {
+  if address == "127.0.0.1" ||
+    address.has_prefix("10.") ||
+    address.has_prefix("192.168.") {
+    return true
+  }
+  for n in 16..<=31 {
+    if address.has_prefix("172." + n.to_string() + ".") {
+      return true
+    }
+  }
+  false
+}
+
+///|
+fn hash(text : String) -> String {
+  @crypto.bytes_to_hex_string(@crypto.sha256(@utf8.encode(text)))
+}
+
+///|
+fn same(a : String, b : String) -> Bool {
+  if a.length() != 64 || b.length() != 64 {
+    return false
+  }
+  let mut diff = 0
+  for i in 0..<64 {
+    diff = diff.lor(a[i].to_int().lxor(b[i].to_int()))
+  }
+  diff == 0
+}
+
+///|
+async fn Gate::authorized(g : Gate, device : String) -> Bool {
+  let path = g.root + "/device.sha"
+  device.length() == 64 &&
+  device.iter().all(c => c is ('0'..<='9' | 'a'..<='f')) &&
+  @fs.exists(path) &&
+  same(hash(device), @fs.read_file(path).text().trim().to_owned())
+}
+
+///|
+async fn Gate::claim(g : Gate, raw : String) -> Bool {
+  guard @json.parse(raw, reject_duplicate_keys=true)
+    is { "code": String(code), "device": String(device), .. } &&
+    device.length() == 64 &&
+    device.iter().all(c => c is ('0'..<='9' | 'a'..<='f')) &&
+    !g.pairing else {
+    return false
+  }
+  g.pairing = true
+  defer {
+    g.pairing = false
+  }
+  let ticket = g.root + "/pairing.txt"
+  let paired = g.root + "/device.sha"
+  if @fs.exists(paired) {
+    return g.authorized(device)
+  }
+  if @env.now() >= g.reset {
+    g.reset = @env.now() + 60000UL
+    g.attempts = 0
+  }
+  g.attempts += 1
+  guard g.attempts <= 6 &&
+    @fs.exists(ticket) &&
+    same(hash(code), hash(@fs.read_file(ticket).text().trim().to_owned())) else {
+    return false
+  }
+  @fs.write_file(paired, hash(device), permission=0o600, create_mode=CreateNew)
+  @fs.remove(ticket)
+  true
+}
+
+///|
+async fn Gate::handle(g : Gate, stream : @tls.Tls) -> (Int32, String) {
+  let mut data = b""
+  while data.find(b"\r\n\r\n") is None {
+    guard data.length() < 8192 && stream.read_some(max_len=4096) is Some(chunk) else {
+      return (400, "{}")
+    }
+    data = data + chunk
+  }
+  let end = data.find(b"\r\n\r\n").unwrap()
+  let header = @utf8.decode(data[:end])
+  let lines = header.split("\r\n").collect()
+  let route = lines[0]
+  let fields : Map[String, String] = Map([])
+  for line in lines[1:] {
+    guard line.split_once(":") is Some((k, v)) else { return (400, "{}") }
+    let key = k.to_owned().to_lower()
+    guard !fields.contains(key) && key != "transfer-encoding" else {
+      return (400, "{}")
+    }
+    fields[key] = v.trim().to_owned()
+  }
+  let size = @string.parse_int(fields.get("content-length").unwrap_or("0"))
+  guard size is (0..<=6000) else { return (413, "{}") }
+  let pair = route == "POST /pair HTTP/1.1"
+  if !pair {
+    guard fields.get("authorization") is Some(auth) &&
+      auth.has_prefix("Bearer ") &&
+      g.authorized(auth[7:].to_owned()) else {
+      return (401, "{}")
+    }
+  }
+  let mut body = data[end + 4:].to_owned()
+  if body.length() < size {
+    body = body + stream.read_exactly(size - body.length())
+  }
+  guard body.length() == size else { return (400, "{}") }
+  if pair {
+    return (if g.claim(@utf8.decode(body)) { 200 } else { 403 }, "{}")
+  }
+  if route == "GET /messages HTTP/1.1" {
+    return (200, Json::array(@bus.timeline(g.root)).stringify())
+  }
+  if route == "POST /reply HTTP/1.1" {
+    guard @json.parse(@utf8.decode(body), reject_duplicate_keys=true)
+      is {
+        "parent": String(parent),
+        "nonce": String(nonce),
+        "body": String(text),
+        ..
+      } else {
+      return (400, "{}")
+    }
+    return (200, @bus.reply(g.root, parent, nonce, text).stringify())
+  }
+  (404, "{}")
+}
+
+///|
+async fn listen(g : Gate, address : String, port : String) -> Unit {
+  let addr = @socket.Addr::parse(address + ":" + port)
+  guard private_address(address) && !addr.is_ipv6() else {
+    fail("A private IPv4 address is required")
+  }
+  let server = @socket.TcpServer(addr, reuse_addr=true)
+  defer server.close()
+  server.run_forever(max_connections=6, allow_failure=true, (socket, from) => {
+    defer socket.close()
+    guard from.to_string().split_once(":") is Some((ip, _)) &&
+      private_address(ip.to_owned()) else {
+      return
+    }
+    @async.with_timeout(12000, () => {
+      let stream = @tls.Tls::server(
+        socket,
+        private_key_file=g.root + "/tls.key",
+        private_key_type=PEM,
+        certificate_file=g.root + "/tls.crt",
+        certificate_type=PEM,
+      )
+      defer stream.close()
+      let (status, payload) = g.handle(stream) catch { _ => (400, "{}") }
+      let size = @utf8.encode(payload).length()
+      let phrase = if status == 200 { "OK" } else { "Rejected" }
+      stream.write(
+        "HTTP/1.1 " +
+        status.to_string() +
+        " " +
+        phrase +
+        "\r\nConnection: close\r\nCache-Control: no-store\r\nContent-Type: application/json\r\nContent-Length: " +
+        size.to_string() +
+        "\r\n\r\n" +
+        payload,
+      )
+      stream.shutdown()
+    })
+  })
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, root, port, .. addresses] &&
+    !addresses.is_empty() &&
+    root.has_prefix("/") else {
+    fail("relay <root> <port> <private IPv4> ...")
+  }
+  let gate : Gate = { root, reset: 0UL, attempts: 0, pairing: false, }
+  let ticket = root + "/pairing.txt"
+  if !@fs.exists(root + "/device.sha") && !@fs.exists(ticket) {
+    let rng = @fs.open("/dev/urandom", mode=ReadOnly)
+    defer rng.close()
+    @fs.write_file(
+      ticket,
+      @crypto.bytes_to_hex_string(rng.read_exactly(6)) + "\n",
+      permission=0o600,
+      create_mode=CreateNew,
+    )
+  }
+  @async.with_task_group(group => {
+    for address in addresses {
+      group.spawn_bg(() => listen(gate, address, port))
+    }
+  })
+}
